@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Réservation</title>
+</head>
+<body>
+<h1 th:text="${booking.id == null ? 'Ajouter une réservation' : 'Modifier la réservation'}"></h1>
+
+<form th:action="@{/bookings/save}" th:object="${booking}" method="post">
+    <input type="hidden" th:field="*{id}" />
+
+    <label>Client :</label>
+    <select th:field="*{client}" required>
+        <option th:each="c : ${clients}" th:value="${c}" th:text="${c.user.nom + ' ' + c.user.prenom}">Client</option>
+    </select><br/>
+
+    <label>Logement :</label>
+    <select th:field="*{listing}" required>
+        <option th:each="l : ${listings}" th:value="${l}" th:text="${l.titre}">Logement</option>
+    </select><br/>
+
+    <label>Date de début :</label>
+    <input type="date" th:field="*{dateDebut}" required/><br/>
+
+    <label>Date de fin :</label>
+    <input type="date" th:field="*{dateFin}" required/><br/>
+
+    <label>Montant total :</label>
+    <input type="number" th:field="*{montantTotal}" required/><br/>
+
+    <label>Statut :</label>
+    <select th:field="*{statut}">
+        <option th:each="s : ${T(com.snloc.entity.StatutReservation).values()}" th:value="${s}" th:text="${s}"></option>
+    </select><br/>
+
+    <button type="submit">Enregistrer</button>
+</form>
+
+<a th:href="@{/bookings}">Retour à la liste</a>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>Formulaire favori</title></head>
+<body>
+<h1 th:text="${favorite.id == null ? 'Ajouter un favori' : 'Modifier le favori'}"></h1>
+
+<form th:action="@{/favorites/save}" th:object="${favorite}" method="post">
+    <input type="hidden" th:field="*{id}" />
+
+    <label>Client :</label>
+    <select th:field="*{client}" required>
+        <option th:each="c : ${clients}" th:value="${c}" th:text="${c.user.nom + ' ' + c.user.prenom}"></option>
+    </select><br/>
+
+    <label>Logement :</label>
+    <select th:field="*{listing}" required>
+        <option th:each="l : ${listings}" th:value="${l}" th:text="${l.titre}"></option>
+    </select><br/>
+
+    <label>Commentaire :</label>
+    <textarea th:field="*{commentaire}"></textarea><br/>
+
+    <button type="submit">Enregistrer</button>
+</form>
+
+<a th:href="@{/favorites}">Retour</a>
+</body>
+</html>

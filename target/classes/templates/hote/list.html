@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>Hôtes</title></head>
+<body>
+<h1>Liste des hôtes</h1>
+<a th:href="@{/hotes/new}">Ajouter un hôte</a>
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Nom</th>
+        <th>Email</th>
+        <th>Téléphone</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="h : ${hotes}">
+        <td th:text="${h.id}">1</td>
+        <td th:text="${h.user.nom}">Nom</td>
+        <td th:text="${h.user.email}">email@example.com</td>
+        <td th:text="${h.telephone}">77...</td>
+        <td>
+            <a th:href="@{'/hotes/edit/' + ${h.id}}">Modifier</a> |
+            <a th:href="@{'/hotes/delete/' + ${h.id}}" onclick="return confirm('Confirmer ?')">Supprimer</a>
+        </td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

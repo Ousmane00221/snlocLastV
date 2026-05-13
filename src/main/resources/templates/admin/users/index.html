@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administration — Utilisateurs | UniverSejour</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>.rounded-4{border-radius:1rem!important}.stat-card{border-radius:1rem}</style>
+</head>
+<body class="bg-light">
+
+<div th:replace="fragments/navbar :: navbar('admin-dashboard')"></div>
+
+<main class="container py-4">
+
+  <!-- Stats -->
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <div class="stat-card bg-white border shadow-sm p-3">
+      <div class="small text-muted">Total</div>
+      <div class="fs-5 fw-semibold" th:text="${countAll}">0</div>
+    </div>
+    <div class="stat-card bg-white border shadow-sm p-3">
+      <div class="small text-muted">Actifs</div>
+      <div class="fs-5 fw-semibold" th:text="${countEnabled}">0</div>
+    </div>
+    <div class="stat-card bg-white border shadow-sm p-3">
+      <div class="small text-muted">Désactivés</div>
+      <div class="fs-5 fw-semibold" th:text="${countDisabled}">0</div>
+    </div>
+  </div>
+
+  <!-- Filtres -->
+  <form method="get" th:action="@{/admin/users}" class="row g-2 align-items-end mb-3">
+    <div class="col-12 col-md-5">
+      <label class="form-label small text-muted">Recherche</label>
+      <input class="form-control" name="q" placeholder="Nom, prénom, email..." th:value="${q}">
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label small text-muted">Rôle</label>
+      <select class="form-select" name="role">
+        <option th:value="${null}">Tous</option>
+        <option th:each="r : ${roles}" th:value="${r}" th:text="${r}" th:selected="${role==r}"></option>
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label small text-muted">Statut</label>
+      <select class="form-select" name="enabled">
+        <option th:value="${null}">Tous</option>
+        <option th:value="true"  th:selected="${enabled==true}">Actifs</option>
+        <option th:value="false" th:selected="${enabled==false}">Désactivés</option>
+      </select>
+    </div>
+    <div class="col-12 col-md-2 d-flex gap-2">
+      <button class="btn btn-primary flex-fill">Filtrer</button>
+      <a th:href="@{/admin/users}" class="btn btn-outline-secondary">Réinit.</a>
+    </div>
+  </form>
+
+  <!-- Liste -->
+  <div class="table-responsive bg-white border rounded-4 shadow-sm">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+      <tr>
+        <th>#</th><th>Email</th><th>Nom</th><th>Prénom</th><th>Rôle</th><th>Statut</th><th class="text-end">Actions</th>
+      </tr></thead>
+      <tbody>
+      <tr th:each="u : ${users.content}">
+        <td th:text="${u.id}">0</td>
+        <td><a th:href="@{'/admin/users/' + ${u.id}}" th:text="${u.email}">email</a></td>
+        <td th:text="${u.nom}">—</td>
+        <td th:text="${u.prenom}">—</td>
+        <td>
+          <form th:action="@{'/admin/users/' + ${u.id} + '/role'}" method="post" class="d-flex gap-2">
+            <select class="form-select form-select-sm" name="newRole" style="max-width: 180px">
+              <option th:each="r : ${roles}" th:value="${r}" th:text="${r}" th:selected="${u.role == r}"></option>
+            </select>
+            <button class="btn btn-sm btn-outline-primary">Changer</button>
+          </form>
+        </td>
+        <td>
+          <span class="badge" th:text="${u.enabled} ? 'Actif' : 'Désactivé'"
+                th:classappend="${u.enabled} ? ' bg-success' : ' bg-secondary'">Actif</span>
+        </td>
+        <td class="text-end">
+          <form th:action="@{'/admin/users/' + ${u.id} + '/enable'}" method="post" class="d-inline">
+            <input type="hidden" name="value" th:value="${!u.enabled}">
+            <button th:text="${u.enabled} ? 'Désactiver' : 'Activer'"
+                    th:classappend="${u.enabled} ? ' btn-outline-danger' : ' btn-outline-success'"
+                    class="btn btn-sm">Action</button>
+          </form>
+          <a th:href="@{'/admin/users/' + ${u.id}}" class="btn btn-sm btn-primary ms-1">Détails</a>
+        </td>
+      </tr>
+      <tr th:if="${users.content.size() == 0}">
+        <td colspan="7" class="text-center text-muted py-4">Aucun utilisateur trouvé.</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <nav class="mt-3" th:if="${users.totalPages > 1}">
+    <ul class="pagination justify-content-end">
+      <li class="page-item" th:classappend="${users.first} ? ' disabled'">
+        <a class="page-link"
+           th:href="@{|/admin/users?q=${q}&role=${role}&enabled=${enabled}&page=${users.number-1}&size=${users.size}|}">Précédent</a>
+      </li>
+      <li class="page-item" th:each="p : ${#numbers.sequence(0, users.totalPages-1)}"
+          th:classappend="${users.number == p} ? ' active'">
+        <a class="page-link" th:text="${p+1}"
+           th:href="@{|/admin/users?q=${q}&role=${role}&enabled=${enabled}&page=${p}&size=${users.size}|}">1</a>
+      </li>
+      <li class="page-item" th:classappend="${users.last} ? ' disabled'">
+        <a class="page-link"
+           th:href="@{|/admin/users?q=${q}&role=${role}&enabled=${enabled}&page=${users.number+1}&size=${users.size}|}">Suivant</a>
+      </li>
+    </ul>
+  </nav>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

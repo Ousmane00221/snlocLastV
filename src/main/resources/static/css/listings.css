@@ -1,0 +1,120 @@
+/* ==========================================================================
+   SNLOC Listings — Bootstrap 5 page CSS
+   - iPhone-safe viewport & scrolling
+   - No nested scroll traps
+   - Tablet fixes (incl. 853×1280)
+   - Adaptive card aspect ratio per breakpoint
+   ========================================================================== */
+
+/* --------- Global scroll safety & iPhone notch handling --------- */
+html, body { height: auto !important; }
+html { scroll-behavior: smooth; }
+body{
+  min-height: 100svh;                 /* safe viewport unit (iOS/Android) */
+  -webkit-overflow-scrolling: touch;  /* momentum scroll on iOS */
+  overflow-x: hidden;
+}
+.sticky-top, .navbar.sticky-top { top: env(safe-area-inset-top, 0); }
+
+/* --------- Navbar burger visibility on white bg --------- */
+.navbar .navbar-toggler { border-color: rgba(0,0,0,.25); }
+.navbar .navbar-toggler-icon{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath stroke='rgba(0,0,0,0.75)' stroke-width='2' stroke-linecap='round' d='M4 7h22M4 15h22M4 23h22'/%3E%3C/svg%3E");
+}
+
+/* --------- Cards & media --------- */
+.listing-card{
+  border-radius: 1rem;
+  border: 1px solid rgba(2,6,23,.08);
+  box-shadow: 0 8px 24px rgba(2,6,23,.06);
+  overflow: hidden;
+  transition: transform .18s ease, box-shadow .18s ease;
+  background: #fff;
+}
+@media (hover:hover){
+  .listing-card:hover{ transform: translateY(-2px); box-shadow: 0 16px 40px rgba(2,6,23,.08); }
+}
+
+/* Responsive media height via CSS var (applies to .ratio box) */
+:root{ --media-ratio: 72%; }                 /* default ~1.39:1 */
+.listing-ratio { --bs-aspect-ratio: var(--media-ratio); }
+
+.object-fit-cover{ object-fit: cover; }
+
+/* Stretched link must not block dropdown taps */
+.dropdown-toggle-icon-only{ position: relative; z-index: 2; }
+
+/* Title clamping to avoid tall cards */
+.text-truncate-2{
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden;
+}
+
+/* Pagination pills */
+.pagination .page-link{ min-width: 2.25rem; text-align: center; border-radius: .6rem; }
+
+/* --------- Mobile comfort --------- */
+@media (max-width: 576px){
+  .container{ padding-left: .9rem; padding-right: .9rem; }
+  .row.g-4{ --bs-gutter-x: .9rem; --bs-gutter-y: .9rem; }
+  .btn{ padding: .6rem .9rem; }
+  .badge{ font-size: .8rem; padding: .4rem .62rem; }
+}
+
+/* --------- Keep filters open on desktop --------- */
+@media (min-width: 992px){
+  #filters.collapse{ display:block !important; height:auto !important; visibility:visible; }
+}
+
+/* ==========================================================================
+   Aspect-ratio tuning by device range (controls card height)
+   ========================================================================== */
+
+/* Phones */
+@media (max-width: 575.98px){
+  :root{ --media-ratio: 70%; }            /* a bit taller visuals on small screens */
+}
+
+/* Large phones / small tablets */
+@media (min-width: 576px) and (max-width: 767.98px){
+  :root{ --media-ratio: 66%; }
+}
+
+/* Tablets (md) — enforce 2 cols via HTML, make media shallower */
+@media (min-width: 768px) and (max-width: 819.98px){
+  :root{ --media-ratio: 60%; }
+}
+
+/* iPad-ish 820–852px */
+@media (min-width: 820px) and (max-width: 852.98px){
+  :root{ --media-ratio: 58%; }
+}
+
+/* CRITICAL 853–900px (e.g., 853×1280 portrait) */
+@media (min-width: 853px) and (max-width: 900.98px){
+  :root{ --media-ratio: 56%; }
+}
+
+/* Upper tablets */
+@media (min-width: 901px) and (max-width: 991.98px){
+  :root{ --media-ratio: 56%; }
+}
+
+/* Laptops (lg) */
+@media (min-width: 992px) and (max-width: 1199.98px){
+  :root{ --media-ratio: 56.25%; }         /* ~16:9 to show more rows */
+}
+
+/* Desktops (xl) */
+@media (min-width: 1200px) and (max-width: 1399.98px){
+  :root{ --media-ratio: 54%; }
+}
+
+/* 1366-width laptops */
+@media (min-width: 1366px) and (max-width: 1439.98px){
+  :root{ --media-ratio: 50%; }
+}
+
+/* Wide screens */
+@media (min-width: 1440px){
+  :root{ --media-ratio: 48%; }
+}

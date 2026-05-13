@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Expériences | UniverSejour</title>
+
+  <!-- Bootstrap + Icônes -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+  <link rel="stylesheet" th:href="@{/css/home.css}">
+  <link rel="stylesheet" th:href="@{/css/snloc-ui.css}">
+
+  <style>
+    .page-intro {
+      background: linear-gradient(180deg, #fff 0%, #f8f9fa 100%);
+      border-bottom: 1px solid rgba(0,0,0,.05);
+    }
+    .text-truncate-2 {
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .listing-card img { transition: transform .35s ease; }
+    .listing-card:hover img { transform: scale(1.03); }
+
+    /* Aside sticky pour ne pas passer sous la navbar sticky-top */
+    .sticky-aside {
+      position: sticky;
+      top: 88px; /* ajuste si ta navbar est plus/moins haute */
+    }
+  </style>
+</head>
+
+<body class="bg-light text-dark">
+<div th:replace="~{fragments/navbar :: navbar('experiences')}"></div>
+
+  <main>
+    <section class="page-intro py-4">
+      <div class="container">
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-2">
+          <div>
+            <h1 class="h3 mb-1 fw-semibold">Expériences à vivre</h1>
+            <p class="text-muted small mb-0"
+               th:text="${experiences != null} ? ${#lists.size(experiences)} + ' résultats' : '—'">—</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-4">
+      <div class="container">
+        <div class="row g-4">
+          <div class="col-12 col-lg-8">
+
+            <div th:if="${#lists.isEmpty(experiences)}"
+                 class="text-center py-5 my-2 bg-white shadow-sm rounded-4 border">
+              <div class="display-6 mb-2">Aucun loisir pour le moment</div>
+              <p class="text-muted mb-0">Revenez bientôt&nbsp;! De nouvelles activités arrivent</p>
+            </div>
+
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-2 row-cols-xl-3 g-4"
+                 th:if="${!#lists.isEmpty(experiences)}">
+              <div class="col" th:each="exp : ${experiences}">
+                <div class="card listing-card h-100 border-0 shadow-sm rounded-4">
+                  <a class="stretched-link" th:href="@{'/experiences/' + ${exp.id}}" aria-label="Voir détails"></a>
+
+                  <div class="ratio ratio-4x3 rounded-top overflow-hidden bg-light">
+                    <img th:if="${exp.imageUrl != null}"
+                         th:src="${exp.imageUrl}"
+                         th:alt="${exp.titre}"
+                         class="w-100 h-100 object-fit-cover"
+                         loading="lazy" decoding="async">
+                    <div th:if="${exp.imageUrl == null}"
+                         class="d-flex align-items-center justify-content-center text-muted fs-3 w-100 h-100">
+                      <i class="bi bi-image"></i>
+                    </div>
+                  </div>
+
+                  <div class="card-body d-flex flex-column">
+                    <h2 class="h6 mb-1 text-truncate-2" th:text="${exp.titre}">Titre de l’expérience</h2>
+
+                    <p class="text-muted small mb-1">
+                      <span class="fw-medium">Lieu :</span>
+                      <span th:text="${exp.lieu}">—</span>
+                    </p>
+
+                    <p class="mb-3 fw-semibold">
+                      Prix :
+                      <span th:text="${#numbers.formatDecimal(exp.prix, 0, 0)}">0</span>&#8239;FCFA
+                    </p>
+
+                    <a th:href="@{'/experiences/' + ${exp.id}}" class="btn btn-primary mt-auto">Voir détails</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="col-12 col-lg-4">
+            <div class="sticky-aside">
+              <div class="card border shadow-sm rounded-4">
+                <div class="card-body">
+                  <div class="d-flex align-items-start mb-2">
+                    <i class="bi bi-info-circle-fill text-primary fs-4 me-2"></i>
+                    <h2 class="h6 fw-semibold mb-0">Notice d’information</h2>
+                  </div>
+                  <p class="text-muted small mb-3">
+                    Avec UniverSejour, votre voyage ne s’arrête pas à l’hébergement.
+                    Découvrez une sélection d’activités locales : culture, événements, escapades et détente
+                    pour vivre le Sénégal autrement.
+                  </p>
+                  <ul class="small text-muted ps-3 mb-0">
+                    <li>Infos détaillées sur chaque page d’expérience</li>
+                    <li>Tarifs et durées variables selon l’activité</li>
+                    <li>Réservation simple et sécurisée</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div th:replace="fragments/footer :: footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+          crossorigin="anonymous"></script>
+</body>
+</html>

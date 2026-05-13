@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>Ajouter un Document</title></head>
+<body>
+<h1 th:text="${document.id == null ? 'Ajouter un document' : 'Modifier le document'}"></h1>
+
+<form th:action="@{/documents/save}" th:object="${document}" method="post">
+    <input type="hidden" th:field="*{id}" />
+
+    <label>Client :</label>
+    <select th:field="*{client}" required>
+        <option th:each="c : ${clients}" th:value="${c}" th:text="${c.nom + ' ' + c.prenom}"></option>
+    </select><br/>
+
+    <label>Nom du fichier :</label>
+    <input type="text" th:field="*{nomFichier}" required /><br/>
+
+    <label>Type MIME :</label>
+    <input type="text" th:field="*{typeMime}" required /><br/>
+
+    <label>URL de stockage :</label>
+    <input type="text" th:field="*{urlStockage}" required /><br/>
+
+    <button type="submit">Enregistrer</button>
+</form>
+
+<a th:href="@{/documents}">Retour</a>
+</body>
+</html>

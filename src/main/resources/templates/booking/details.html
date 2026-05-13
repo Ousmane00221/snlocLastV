@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Détails réservation — UniverSejour</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+  <style>
+    :root { --vh: 1vh; }
+    body { min-height: 100dvh; min-height: calc(var(--vh)*100); background:#f7f8fb; }
+    .card{ border:none; border-radius:16px; box-shadow:0 6px 20px rgba(0,0,0,.05); }
+    .card-header{ background:transparent; border-bottom:1px dashed #e9ecef; font-weight:600; }
+    .badge-soft{ background:#f1f3f5; color:#495057; font-weight:500; }
+  </style>
+</head>
+<body>
+<nav class="navbar bg-white border-bottom sticky-top">
+  <div class="container-fluid">
+    <a class="navbar-brand fw-bold" href="/"><i class="fa-solid fa-house-chimney text-primary me-2"></i>UniverSejour</a>
+    <div class="ms-auto d-flex gap-2">
+      <a class="btn btn-outline-secondary btn-sm" th:href="@{/client/dashboard}">Dashboard</a>
+      <a class="btn btn-outline-secondary btn-sm" th:href="@{/booking/mes-reservations}">Mes réservations</a>
+    </div>
+  </div>
+</nav>
+
+<main class="container-lg py-3">
+  <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+  <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span>Réservation #<span th:text="${booking.id}">—</span></span>
+      <span class="badge badge-soft" th:text="${booking.statut}">EN_ATTENTE</span>
+    </div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-12 col-lg-6">
+          <div class="ratio ratio-16x9 bg-light rounded">
+            <img th:if="${listing != null && listing.images != null && !#lists.isEmpty(listing.images)}"
+                 th:src="${listing.images[0].url}" alt="Image logement"
+                 class="w-100 h-100 object-fit-cover rounded">
+            <div th:if="${listing == null || listing.images == null || #lists.isEmpty(listing.images)}"
+                 class="d-flex align-items-center justify-content-center text-secondary">
+              <i class="fa-regular fa-image me-2"></i>Pas d’image
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-lg-6">
+          <h5 class="fw-semibold mb-1" th:text="${listing != null} ? ${listing.titre} : 'Logement'">Logement</h5>
+          <div class="text-secondary">
+            <div th:if="${listing != null && listing.adresse != null}">
+              <i class="fa-solid fa-location-dot me-1"></i>
+              <span th:text="${listing.adresse.ville} + ', ' + ${listing.adresse.pays}">—</span>
+            </div>
+            <div>
+              <i class="fa-regular fa-calendar me-1"></i>
+              <span th:text="${#temporals.format(booking.dateDebut,'dd/MM/yyyy')}">—</span>
+              —
+              <span th:text="${#temporals.format(booking.dateFin,'dd/MM/yyyy')}">—</span>
+              <span class="ms-2">(<span th:text="${nuits}">0</span> nuit(s))</span>
+            </div>
+            <div class="mt-1">
+              <i class="fa-solid fa-users me-1"></i>
+              <span th:text="${listing != null} ? ${listing.capacite} + ' pers. max' : '—'">—</span>
+            </div>
+          </div>
+
+          <div class="mt-3 p-3 bg-light rounded">
+            <div class="d-flex justify-content-between">
+              <span th:text="'Prix par nuit'">Prix par nuit</span>
+              <strong th:text="${#numbers.formatDecimal(prixParNuit,1,'POINT',0,'COMMA')} + ' FCFA'">—</strong>
+            </div>
+            <div class="d-flex justify-content-between">
+              <span th:text="'Nuit(s) × ' + ${nuits}">Nuit(s)</span>
+              <strong th:text="${#numbers.formatDecimal(prixParNuit * nuits,1,'POINT',0,'COMMA')} + ' FCFA'">—</strong>
+            </div>
+            <hr class="my-2"/>
+            <div class="d-flex justify-content-between">
+              <span>Total</span>
+              <strong class="fs-5" th:text="${#numbers.formatDecimal(montantTotal,1,'POINT',0,'COMMA')} + ' FCFA'">—</strong>
+            </div>
+          </div>
+
+          <div class="mt-3 d-flex flex-wrap gap-2">
+            <a class="btn btn-primary"
+               th:if="${booking.statut != null and booking.statut.name() == 'EN_ATTENTE'}"
+               th:href="@{'/paiement/checkout/' + ${booking.id}}">
+              <i class="fa-solid fa-receipt me-2"></i>Payer maintenant
+            </a>
+
+            <form th:if="${booking.statut != null and booking.statut.name() == 'EN_ATTENTE'}"
+                  th:action="@{'/bookings/' + ${booking.id} + '/annuler'}"
+                  method="post">
+              <button class="btn btn-outline-danger" type="submit">
+                <i class="fa-regular fa-circle-xmark me-2"></i>Annuler la réservation
+              </button>
+            </form>
+
+            <span class="text-success d-inline-flex align-items-center"
+                  th:if="${booking.statut != null and booking.statut.name() == 'CONFIRMEE'}">
+              <i class="fa-solid fa-circle-check me-2"></i>Paiement confirmé
+            </span>
+            <span class="text-danger d-inline-flex align-items-center"
+                  th:if="${booking.statut != null and booking.statut.name() == 'ANNULEE'}">
+              <i class="fa-regular fa-circle-xmark me-2"></i>Réservation annulée
+            </span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const setVh=()=>document.documentElement.style.setProperty('--vh',(window.innerHeight*0.01)+'px');
+  setVh(); addEventListener('resize',setVh); addEventListener('orientationchange',setVh);
+</script>
+</body>
+</html>

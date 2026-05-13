@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Devenir hôte | UniverSejour</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div th:replace="fragments/navbar :: navbar('devenir-hote')"></div>
+
+<main class="container py-4">
+  <h1 class="h4 mb-3">Demande pour devenir hôte</h1>
+
+  <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+  <form th:action="@{/devenir-hote}" th:object="${demande}" method="post" enctype="multipart/form-data"
+        class="bg-white border rounded-4 p-3 p-md-4 shadow-sm">
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Nom</label>
+        <input class="form-control" th:field="*{nom}" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Prénom</label>
+        <input class="form-control" th:field="*{prenom}" required>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Téléphone</label>
+        <input class="form-control" th:field="*{telephone}" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Ville</label>
+        <input class="form-control" th:field="*{ville}" required>
+      </div>
+
+      <div class="col-12">
+        <label class="form-label">Adresse</label>
+        <input class="form-control" th:field="*{adresse}" required>
+      </div>
+
+      
+
+      
+    </div>
+
+    <div class="d-flex gap-2 mt-4">
+      <button class="btn btn-primary">Soumettre ma demande</button>
+      <a th:href="@{/}" class="btn btn-outline-secondary">Annuler</a>
+    </div>
+  </form>
+</main>
+
+<div th:replace="fragments/footer :: footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

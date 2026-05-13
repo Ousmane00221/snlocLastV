@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>Formulaire avis</title></head>
+<body>
+<h1 th:text="${review.id == null ? 'Ajouter un avis' : 'Modifier l\'avis'}"></h1>
+
+<form th:action="@{/reviews/save}" th:object="${review}" method="post">
+    <input type="hidden" th:field="*{id}" />
+
+    <label>Client :</label>
+    <select th:field="*{client}" required>
+        <option th:each="c : ${clients}" th:value="${c}" th:text="${c.user.nom + ' ' + c.user.prenom}"></option>
+    </select><br/>
+
+    <label>Logement :</label>
+    <select th:field="*{listing}" required>
+        <option th:each="l : ${listings}" th:value="${l}" th:text="${l.titre}"></option>
+    </select><br/>
+
+    <label>Note (1 à 5) :</label>
+    <input type="number" th:field="*{note}" min="1" max="5" required/><br/>
+
+    <label>Commentaire :</label>
+    <textarea th:field="*{commentaire}" required></textarea><br/>
+
+    <button type="submit">Enregistrer</button>
+</form>
+
+<a th:href="@{/reviews}">Retour à la liste</a>
+</body>
+</html>

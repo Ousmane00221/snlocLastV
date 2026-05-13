@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title th:text="${listing.titre}">Détails du logement</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+  <link rel="stylesheet" th:href="@{/css/home.css}">
+
+  <style>
+    .page-wrap { background: #f7f8fb; }
+    .hero {
+      background: linear-gradient(180deg, rgba(13,110,253,.08), rgba(255,255,255,0));
+      border: 1px solid rgba(0,0,0,.06);
+      border-radius: 18px;
+    }
+    .soft-badge {
+      background: rgba(13,110,253,.08);
+      color: #0d6efd;
+      border: 1px solid rgba(13,110,253,.18);
+      font-weight: 600;
+    }
+    .soft-badge-success {
+      background: rgba(25,135,84,.10);
+      color: #198754;
+      border: 1px solid rgba(25,135,84,.20);
+      font-weight: 600;
+    }
+    .soft-badge-secondary {
+      background: rgba(108,117,125,.10);
+      color: #6c757d;
+      border: 1px solid rgba(108,117,125,.20);
+      font-weight: 600;
+    }
+    .gallery-img { transition: transform .18s ease, filter .18s ease; }
+    .gallery-card:hover .gallery-img { transform: scale(1.02); filter: saturate(1.05); }
+    .card-modern {
+      border: 0;
+      border-radius: 18px;
+      box-shadow: 0 10px 28px rgba(0,0,0,.06);
+      background: #fff;
+    }
+    .section-title { font-weight: 800; letter-spacing: -.02em; }
+    .muted { color: #6c757d; }
+    .divider { height: 1px; background: rgba(0,0,0,.06); }
+    .avatar {
+      width: 56px; height: 56px; border-radius: 50%;
+      object-fit: cover; border: 2px solid rgba(255,255,255,.9);
+      box-shadow: 0 8px 18px rgba(0,0,0,.12);
+    }
+    .avatar-fallback {
+      width: 56px; height: 56px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(13,110,253,.12); color: #0d6efd;
+      border: 1px solid rgba(13,110,253,.18);
+      font-weight: 800;
+    }
+    .sticky-card { top: 92px; }
+    .price {
+      font-size: 1.6rem; font-weight: 900; letter-spacing: -.02em;
+    }
+    .price small { font-size: .95rem; font-weight: 700; color: #6c757d; }
+    .rating-pill {
+      background: rgba(255,193,7,.18);
+      border: 1px solid rgba(255,193,7,.35);
+      color: #7a5b00;
+      font-weight: 800;
+      padding: .35rem .6rem;
+      border-radius: 999px;
+    }
+    .btn-pill { border-radius: 999px; }
+    .form-control, .form-select { border-radius: 12px; }
+  </style>
+</head>
+
+<body class="page-wrap text-dark">
+<div th:replace="~{fragments/navbar :: navbar('logements')}"></div>
+
+<main class="container py-4">
+
+  <section class="hero p-3 p-md-4 mb-3">
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
+      <div class="me-auto">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+          <span class="badge soft-badge">
+            <i class="bi bi-house-door me-1"></i>
+            <span th:text="${listing.typeLogement}">Type</span>
+          </span>
+
+          <span class="badge soft-badge-success"
+                th:if="${listing.durable != null and listing.durable}">
+            <i class="bi bi-check2-circle me-1"></i> Location durable
+          </span>
+          <span class="badge soft-badge-secondary"
+                th:if="${listing.durable == null or !listing.durable}">
+            <i class="bi bi-sun me-1"></i> Location touristique
+          </span>
+
+          <span class="badge text-bg-light border"
+                th:if="${listing.capacite != null}">
+            <i class="bi bi-people me-1"></i>
+            <span th:text="${listing.capacite}">0</span> pers.
+          </span>
+        </div>
+
+        <h1 class="section-title mb-1" th:text="${listing.titre}">Titre du logement</h1>
+
+        <div class="muted d-flex flex-wrap align-items-center gap-2">
+          <span><i class="bi bi-geo-alt me-1"></i>
+            <span th:text="${listing.adresse != null ? listing.adresse.ville + ', ' + listing.adresse.pays : '—'}">Lieu</span>
+          </span>
+
+          <span class="text-muted">•</span>
+
+          <span class="rating-pill"
+                th:if="${listing.avis != null and !#lists.isEmpty(listing.avis)}"
+                th:text="'⭐ ' + ${#numbers.formatDecimal(#aggregates.avg(listing.avis.^[note]), 1, 'POINT', 1, 'POINT')} + ' / 5'">
+            ⭐ 4.7 / 5
+          </span>
+
+          <span class="text-muted"
+                th:if="${listing.avis == null or #lists.isEmpty(listing.avis)}">
+            Aucun avis pour le moment
+          </span>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary btn-pill"
+           href="#reservation">
+          <i class="bi bi-calendar-check me-1"></i> Réserver
+        </a>
+        <button class="btn btn-outline-secondary btn-pill"
+                type="button"
+                data-bs-toggle="modal"
+                data-bs-target="#modalGallery"
+                th:if="${listing.images != null and listing.images.size() > 0}">
+          <i class="bi bi-images me-1"></i> Photos
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="mb-4">
+    <div class="row g-2" th:if="${listing.images != null and !listing.images.isEmpty()}">
+      <div class="col-lg-7 col-12">
+        <div class="card-modern overflow-hidden gallery-card">
+          <img th:src="${listing.images[0].url}"
+               class="img-fluid w-100 gallery-img"
+               style="min-height: 320px; max-height: 520px; object-fit: cover;"
+               alt="Image principale">
+        </div>
+      </div>
+
+      <div class="col-lg-5 col-12">
+        <div class="row g-2">
+          <div class="col-6"
+               th:each="img, stat : ${listing.images}"
+               th:if="${stat.index > 0 and stat.index < 5}">
+            <div class="card-modern overflow-hidden gallery-card" style="height: 160px;">
+              <img th:src="${img.url}"
+                   class="w-100 h-100 gallery-img"
+                   style="object-fit: cover;"
+                   alt="Image logement">
+            </div>
+          </div>
+
+          <div class="col-6" th:if="${listing.images.size() > 5}">
+            <div class="card-modern overflow-hidden position-relative gallery-card" style="height: 160px;">
+              <img th:src="${listing.images[5].url}" class="w-100 h-100 gallery-img" style="object-fit: cover;" alt="Voir plus">
+              <div class="position-absolute top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 d-flex justify-content-center align-items-center">
+                <button class="btn btn-light btn-sm btn-pill" data-bs-toggle="modal" data-bs-target="#modalGallery">
+                  Voir toutes les photos
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div th:if="${listing.images == null or #lists.isEmpty(listing.images)}"
+         class="card-modern p-4 text-center">
+      <i class="bi bi-image fs-1 text-secondary"></i>
+      <div class="mt-2 text-secondary">Aucune image disponible pour ce logement.</div>
+    </div>
+  </section>
+
+  <section class="row g-4">
+    <div class="col-lg-7">
+
+      <div class="card-modern p-3 p-md-4 mb-4">
+        <h4 class="section-title mb-2">À propos</h4>
+        <p class="mb-0" th:text="${listing.description}">Description du logement</p>
+
+        <div class="divider my-3"></div>
+
+        <div class="row g-3">
+          <div class="col-6 col-md-4">
+            <div class="text-secondary small">Capacité</div>
+            <div class="fw-bold"><i class="bi bi-people me-1"></i><span th:text="${listing.capacite}">0</span> pers.</div>
+          </div>
+          <div class="col-6 col-md-4">
+            <div class="text-secondary small">Type</div>
+            <div class="fw-bold"><i class="bi bi-house-door me-1"></i><span th:text="${listing.typeLogement}">—</span></div>
+          </div>
+          <div class="col-12 col-md-4">
+            <div class="text-secondary small">Adresse</div>
+            <div class="fw-bold text-truncate" th:text="${listing.adresse != null ? listing.adresse.quartier + ', ' + listing.adresse.ville : '—'}">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-modern p-3 p-md-4 mb-4" th:if="${listing.hote != null}">
+        <div class="d-flex align-items-start justify-content-between gap-3 flex-wrap">
+          <div class="d-flex align-items-center gap-3">
+            <img th:if="${listing.hote.photoUrl != null and !#strings.isEmpty(listing.hote.photoUrl)}"
+                 th:src="${listing.hote.photoUrl}"
+                 class="avatar"
+                 alt="Photo hôte">
+            <div th:if="${listing.hote.photoUrl == null or #strings.isEmpty(listing.hote.photoUrl)}"
+                 class="avatar-fallback"
+                 th:text="${#strings.substring((listing.hote.prenom != null ? listing.hote.prenom : 'H'), 0, 1)}">
+              H
+            </div>
+
+            <div>
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                <h5 class="mb-0 fw-bold">
+                  <span th:text="${(listing.hote.prenom != null ? listing.hote.prenom : '') + ' ' + (listing.hote.nom != null ? listing.hote.nom : '')}">
+                    Nom Hôte
+                  </span>
+                </h5>
+                <span class="badge soft-badge-success">
+                  <i class="bi bi-shield-check me-1"></i> Hôte vérifié
+                </span>
+              </div>
+
+              <div class="text-secondary small mt-1">
+                <span th:if="${listing.hote.dateInscription != null}">
+                  <i class="bi bi-clock-history me-1"></i>
+                  Membre depuis <span th:text="${#temporals.format(listing.hote.dateInscription, 'MMMM yyyy')}">—</span>
+                </span>
+              </div>
+
+             
+            </div>
+          </div>
+
+         
+        </div>
+      </div>
+
+      <div class="card-modern p-3 p-md-4 mb-4">
+        <h4 class="section-title mb-2">Emplacement</h4>
+        <div class="ratio ratio-16x9 rounded overflow-hidden">
+          <iframe
+              th:src="'https://maps.google.com/maps?q='
+              + ${#strings.replace(
+                  (listing.adresse != null ?
+                  (listing.adresse.adresseDetaillee + ', ' + listing.adresse.quartier + ', ' + listing.adresse.ville + ', ' + listing.adresse.region + ', ' + listing.adresse.pays)
+                  : 'Senegal'),
+                  ' ', '+')}
+              + '&t=&z=15&ie=UTF8&iwloc=B&output=embed'"
+              allowfullscreen>
+          </iframe>
+        </div>
+      </div>
+
+      <div class="card-modern p-3 p-md-4 mb-4">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+          <h4 class="section-title mb-0">Avis</h4>
+          <span class="text-secondary small"
+                th:text="${listing.avis != null ? listing.avis.size() : 0} + ' avis'">0 avis</span>
+        </div>
+
+        <div class="divider my-3"></div>
+
+        <div th:if="${listing.avis == null or #lists.isEmpty(listing.avis)}" class="text-secondary">
+          Aucun avis pour le moment.
+        </div>
+
+        <div th:each="review : ${listing.avis}" th:if="${listing.avis != null and !#lists.isEmpty(listing.avis)}"
+             class="py-3 border-top">
+          <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+            <div>
+              <div class="fw-bold"
+                   th:text="${(review.utilisateur != null ? (review.utilisateur.prenom + ' ' + review.utilisateur.nom) : 'Utilisateur')}">
+                Nom
+              </div>
+              <div class="text-secondary small" th:if="${review.dateAvis != null}">
+                <i class="bi bi-calendar3 me-1"></i>
+                <span th:text="${#temporals.format(review.dateAvis, 'dd/MM/yyyy')}">—</span>
+              </div>
+            </div>
+            <span class="badge text-bg-warning text-dark"
+                  th:text="'⭐ ' + ${review.note} + '/5'">⭐ 5/5</span>
+          </div>
+          <p class="mt-2 mb-0" th:text="${review.commentaire}">Commentaire</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="col-lg-5" id="reservation">
+      <div class="card-modern p-3 p-md-4 sticky-top sticky-card">
+        <div class="d-flex align-items-baseline justify-content-between">
+          <div class="price">
+            <span th:text="${#numbers.formatDecimal(listing.prixParNuit, 1, 'POINT', 0, 'COMMA')}">50 000</span>
+            <small>FCFA / <span th:text="${(listing.durable != null and listing.durable) ? 'mois' : 'nuit'}">nuit</span></small>
+          </div>
+
+          <span class="badge soft-badge">
+            <i class="bi bi-lightning-charge me-1"></i> Réponse rapide
+          </span>
+        </div>
+
+        <div class="divider my-3"></div>
+
+        <div id="authAlert" class="alert alert-warning d-none mb-3">
+          <i class="bi bi-exclamation-circle me-2"></i>
+          Vous devez <a th:href="@{/seconnecter}">vous connecter</a> pour pouvoir réserver ce logement.
+        </div>
+<div th:if="${error}" class="alert alert-danger mb-3">
+  <i class="bi bi-exclamation-triangle me-2"></i>
+  <span th:text="${error}"></span>
+</div>
+
+<div th:if="${success}" class="alert alert-success mb-3">
+  <i class="bi bi-check-circle me-2"></i>
+  <span th:text="${success}"></span>
+</div>
+
+        <form th:if="${listing.durable == null or !listing.durable}"
+              th:action="@{'/bookings/reserver/' + ${listing.id}}"
+              method="post"
+              onsubmit="return checkAuthBeforeSubmit(event)">
+<input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Date d'arrivée</label>
+            <input type="date" class="form-control" name="dateDebut" id="dateDebut" required
+                   th:attr="min=${listing.dateDebutDisponibilite}, max=${listing.dateFinDisponibilite}">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Date de départ</label>
+            <input type="date" class="form-control" name="dateFin" id="dateFin" required
+                   th:attr="min=${listing.dateDebutDisponibilite}, max=${listing.dateFinDisponibilite}">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Nombre de personnes</label>
+            <input type="number" class="form-control" name="nbPersonnes" min="1"
+                   th:attr="max=${listing.capacite}" required>
+          </div>
+
+          <div id="montantEstime" class="alert alert-info d-none"></div>
+
+          <button class="btn btn-primary w-100 btn-pill" type="submit">
+            <i class="bi bi-calendar-check me-1"></i> Réserver maintenant
+          </button>
+
+        </form>
+
+        <div th:if="${listing.durable != null and listing.durable}" class="text-secondary">
+          Ce logement est en location durable. La demande se fait via un formulaire dédié (à réactiver).
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div th:replace="fragments/footer :: footer"></div>
+
+<div class="modal fade" id="modalGallery" tabindex="-1" aria-labelledby="modalGalleryLabel" aria-hidden="true"
+     th:if="${listing.images != null and !listing.images.isEmpty()}">
+  <div class="modal-dialog modal-fullscreen">
+    <div class="modal-content bg-dark text-white d-flex flex-column">
+      <div class="modal-header border-0">
+        <h5 class="modal-title" id="modalGalleryLabel">Galerie d'images</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+      </div>
+      <div class="modal-body overflow-auto px-3" style="flex: 1 1 auto;">
+        <div class="container-fluid">
+          <div class="row g-3">
+            <div class="col-6 col-sm-4 col-md-3" th:each="img : ${listing.images}">
+              <div class="ratio ratio-4x3">
+                <img th:src="${img.url}" class="img-fluid rounded shadow-sm w-100 h-100" style="object-fit: cover;" alt="Image logement">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script th:inline="javascript">
+  function checkAuthBeforeSubmit(event) {
+    const isAuthenticated = /*[[${#authorization.expression('isAuthenticated()')}]]*/ false;
+    if (!isAuthenticated) {
+      event.preventDefault();
+      const el = document.getElementById('authAlert');
+      if (el) el.classList.remove('d-none');
+      return false;
+    }
+    return true;
+  }
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

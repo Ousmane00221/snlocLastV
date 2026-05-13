@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>Formulaire Disponibilité</title></head>
+<body>
+<h1 th:text="${disponibilite.id == null ? 'Ajouter une disponibilité' : 'Modifier la disponibilité'}"></h1>
+
+<form th:action="@{/disponibilites/save}" th:object="${disponibilite}" method="post">
+    <input type="hidden" th:field="*{id}"/>
+
+    <label>Logement :</label>
+    <select th:field="*{listing}">
+        <option th:each="l : ${listings}" th:value="${l}" th:text="${l.titre}"></option>
+    </select><br/>
+
+    <label>Date de début :</label>
+    <input type="date" th:field="*{dateDebut}" required/><br/>
+
+    <label>Date de fin :</label>
+    <input type="date" th:field="*{dateFin}" required/><br/>
+
+    <label>Disponible :</label>
+    <input type="checkbox" th:field="*{disponible}" /><br/>
+
+    <button type="submit">Enregistrer</button>
+</form>
+
+<a th:href="@{/disponibilites}">Retour</a>
+</body>
+</html>

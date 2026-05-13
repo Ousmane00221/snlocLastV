@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Logements – UniverSejour</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/home.css}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link rel="stylesheet" th:href="@{/js/home.js}">
+     <link rel="stylesheet" th:href="@{/css/snloc-ui.css}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    
+</head>
+<body class="bg-light text-dark">
+<div th:replace="~{fragments/navbar :: navbar('logements')}"></div>
+
+<div class="container my-5">
+    <h2 class="mb-4 text-center">Résultats de recherche</h2>
+
+    <div th:if="${listings.isEmpty()}" class="alert alert-warning text-center">
+        <i class="bi bi-exclamation-circle"></i> Aucun logement ne correspond à votre recherche.
+    </div>
+
+    <div class="position-relative">
+      <div class="d-flex flex-nowrap gap-3 pb-2 custom-scroll"
+           style="scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; overflow-x:auto;">
+
+        <div th:each="listing : ${listings}"
+             th:if="${listing.publie == true}"
+             th:onclick="|window.location.href='/logements/${listing.id}'|"
+             class="card shadow-sm border-0 text-decoration-none text-dark position-relative"
+             style="min-width:270px; max-width:270px; flex:0 0 auto; scroll-snap-align:start; cursor:pointer;">
+
+          <div class="ratio" style="--bs-aspect-ratio: 66.66%;">
+            <img th:if="${listing.images != null and !#lists.isEmpty(listing.images)}"
+                 th:src="${listing.images[0].url}"
+                 th:alt="${listing.titre}"
+                 class="card-img-top rounded-top" style="height:100%; width:100%; object-fit:cover;">
+            <div th:if="${listing.images == null or #lists.isEmpty(listing.images)}"
+                 class="d-flex align-items-center justify-content-center bg-light rounded-top"
+                 style="height:100%; width:100%;">
+              <i class="bi bi-image text-muted fs-1"></i>
+            </div>
+          </div>
+
+          <span class="badge bg-dark bg-opacity-75 text-white position-absolute top-0 start-0 m-2 rounded-pill px-3 py-2">
+            <i class="bi" th:classappend="${listing.durable == true} ? 'bi-building' : 'bi-sun'"></i>
+            <span class="ms-1" th:text="${listing.durable == true} ? 'Durable' : 'Tourisme'">Tourisme</span>
+          </span>
+
+          <div class="card-body d-flex flex-column justify-content-between">
+            <div>
+              <h5 class="card-title text-primary fw-semibold mb-1" th:text="${listing.titre}">Titre</h5>
+
+              <p class="mb-1 text-muted">
+                <i class="bi bi-geo-alt"></i>
+                <span th:text="${listing.adresse != null && listing.adresse.ville != null ? listing.adresse.ville : '—'}">Ville</span>
+              </p>
+
+              <p class="text-dark fw-bold mb-2"
+                 th:text="${#numbers.formatDecimal(listing.prixParNuit, 0, 'DEFAULT', 0, 'DEFAULT')} + ' FCFA/nuit'">Prix</p>
+
+              <p class="mb-1 small text-muted" th:if="${listing.dateDebutDisponibilite != null or listing.dateFinDisponibilite != null}">
+                <i class="bi bi-calendar-event"></i>
+                <span th:text="${listing.dateDebutDisponibilite != null ? #temporals.format(listing.dateDebutDisponibilite, 'dd MMM yyyy') : '—'}">01 Jan 2025</span>
+                →
+                <span th:text="${listing.dateFinDisponibilite != null ? #temporals.format(listing.dateFinDisponibilite, 'dd MMM yyyy') : '—'}">31 Jan 2025</span>
+              </p>
+
+              <p class="mb-0 small text-muted">
+                <i class="bi bi-people"></i>
+                Jusqu’à <span th:text="${listing.capacite}">4</span> personnes
+              </p>
+            </div>
+
+            <div class="mt-3 d-flex justify-content-end align-items-center position-relative">
+              <div>
+                <div th:if="${#authorization.expression('isAuthenticated()')}">
+                  <form th:action="${favorisListingIds != null and favorisListingIds.contains(listing.id) ? '/favorites/remove' : '/favorites/add'}"
+                        method="post" class="d-inline" onsubmit="event.stopPropagation();">
+                    <div th:if="${_csrf != null}">
+                      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    </div>
+                    <input type="hidden" name="listingId" th:value="${listing.id}" />
+                    <button type="submit" class="btn btn-sm"
+                            th:classappend="${favorisListingIds != null and favorisListingIds.contains(listing.id) ? 'btn-danger' : 'btn-outline-danger'}">
+                      <i class="bi"
+                         th:classappend="${favorisListingIds != null and favorisListingIds.contains(listing.id) ? 'bi-heart-fill' : 'bi-heart'}"></i>
+                      <span th:text="${favorisListingIds != null and favorisListingIds.contains(listing.id) ? 'Retirer' : 'Favori'}"></span>
+                    </button>
+                  </form>
+                </div>
+
+                <button type="button" th:if="${#authorization.expression('!isAuthenticated()')}"
+                        class="btn btn-sm btn-outline-secondary show-login-alert"
+                        onclick="event.stopPropagation();">
+                  <i class="bi bi-heart"></i> Favori
+                </button>
+
+                <div class="login-alert alert alert-warning position-absolute top-100 start-0 mt-2 d-none"
+                     style="z-index:10; width:max-content; white-space:nowrap;">
+                  Veuillez vous connecter pour ajouter aux favoris.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+</div>
+
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script
+  src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+  integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+  crossorigin="anonymous"></script>
+
+<script th:src="@{/js/listings.js}"></script>
+</body>
+</html>

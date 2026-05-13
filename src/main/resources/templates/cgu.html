@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" data-bs-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Conditions Générales d’Utilisation — UniverSejour</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    :root { --us-primary:#2b6cb0; --us-primary-600:#2c5282; --us-bg:#0f172a; }
+    html { scroll-behavior: smooth; }
+    .hero{background:radial-gradient(1200px 400px at 30% -20%, rgba(43,108,176,0.25), transparent),
+                    linear-gradient(180deg, var(--us-bg), #0b1222 40%, #0b1222 100%);
+           color:#fff; padding:clamp(48px,6vw,96px) 0;}
+    .hero .badge{background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2); color:#fff; backdrop-filter:blur(6px);}
+    .hero h1{font-weight:800; letter-spacing:-.02em;}
+    .hero p.lead{color:rgba(255,255,255,.85); max-width:60ch;}
+    .content-wrap{margin-top:-40px;}
+    .cgu-card{border:0; box-shadow:0 10px 30px rgba(2,8,23,.25); border-radius:20px; overflow:hidden;}
+    .toc{position:sticky; top:16px;}
+    .toc .list-group-item{border:0; padding:.5rem .75rem; border-radius:12px;}
+    .toc .list-group-item:hover{background:rgba(43,108,176,.08);}
+    .toc .list-group-item.active{background:rgba(43,108,176,.15); color:#0b1222; font-weight:600;}
+    .cgu-section:not(:last-child){border-bottom:1px dashed rgba(2,8,23,.08); padding-bottom:1.25rem; margin-bottom:1.25rem;}
+    .cgu-section h2{font-size:clamp(1.15rem,1.3rem + .3vw,1.45rem); font-weight:700; display:flex; gap:.5rem; align-items:center;}
+    .cgu-section h2 .num{display:inline-flex; width:34px; height:34px; align-items:center; justify-content:center;
+      border-radius:10px; background:rgba(43,108,176,.1); color:var(--us-primary-600); font-size:.95rem; font-weight:700;}
+    .chip{display:inline-flex; align-items:center; gap:.4rem; border-radius:999px; padding:.25rem .6rem; background:rgba(43,108,176,.08); color:#0b1222; font-size:.85rem;}
+    .backtotop{position:fixed; right:16px; bottom:16px; z-index:40; display:none;} .backtotop.show{display:inline-flex;}
+    [data-bs-theme="dark"] .cgu-card{background:#0b1222; color:#e5e7eb;}
+    .muted{color:#64748b;} .legal-note{font-size:.925rem; color:#475569;}
+    .brand{color:var(--us-primary); text-decoration:none;} .brand:hover{text-decoration:underline;}
+  </style>
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar('home')}"></div>
+
+  <header class="hero">
+    <div class="container">
+      <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+        <div>
+          <span class="badge rounded-pill mb-3"><i class="bi bi-shield-check me-1"></i> Conditions Générales d’Utilisation</span>
+          <h1 class="display-5 mb-2">Utiliser <span class="text-info-emphasis">UniverSejour</span> en toute confiance</h1>
+          <p class="lead mb-3">
+            Cette page définit les règles d’accès et d’utilisation de la plateforme
+            <a class="brand" href="https://universejour.com" target="_blank" rel="noopener">universejour.com</a>.
+          </p>
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="chip"><i class="bi bi-calendar2-check"></i> Dernière mise à jour : 18 octobre 2025</span>
+            <span class="chip"><i class="bi bi-geo-alt"></i> Droit sénégalais</span>
+            <span class="chip"><i class="bi bi-hammer"></i> Tribunaux de Dakar</span>
+          </div>
+        </div>
+      
+      </div>
+    </div>
+  </header>
+
+  <main class="content-wrap">
+    <div class="container">
+      <div class="card cgu-card">
+        <div class="row g-0">
+          <aside class="col-lg-4 col-xl-3 p-3 p-lg-4 border-end">
+            <div class="toc">
+              <h3 class="h6 text-uppercase text-muted mb-3">Sommaire</h3>
+              <div class="list-group list-group-flush">
+                <a class="list-group-item" href="#cgu-1">1. Objet</a>
+                <a class="list-group-item" href="#cgu-2">2. Accès au site</a>
+                <a class="list-group-item" href="#cgu-3">3. Création et gestion de compte</a>
+                <a class="list-group-item" href="#cgu-4">4. Utilisation du site</a>
+                <a class="list-group-item" href="#cgu-5">5. Contenu & droits des tiers</a>
+                <a class="list-group-item" href="#cgu-6">6. Réservations & paiements</a>
+                <a class="list-group-item" href="#cgu-7">7. Suspension & résiliation</a>
+                <a class="list-group-item" href="#cgu-8">8. Propriété intellectuelle</a>
+                <a class="list-group-item" href="#cgu-9">9. Données personnelles & cookies</a>
+                <a class="list-group-item" href="#cgu-10">10. Responsabilités & garanties</a>
+                <a class="list-group-item" href="#cgu-11">11. Modification des conditions</a>
+                <a class="list-group-item" href="#cgu-12">12. Droit applicable & juridiction</a>
+                <a class="list-group-item" href="#cgu-13">13. Contact</a>
+              </div>
+            </div>
+          </aside>
+
+          <section class="col-lg-8 col-xl-9 p-3 p-lg-5">
+            <div id="cgu-1" class="cgu-section">
+              <h2><span class="num">1</span> Objet</h2>
+              <p>La présente Politique/Conditions d’Utilisation a pour objet de définir les modalités d’accès et d’utilisation du site
+                <strong>universejour.com</strong> (ci-après « le Site »), plateforme de mise en relation entre <em>hôtes</em> et <em>voyageurs</em>.
+              </p>
+              <p class="legal-note">Toute utilisation du Site implique l’acceptation sans réserve des présentes Conditions.</p>
+            </div>
+
+            <div id="cgu-2" class="cgu-section">
+              <h2><span class="num">2</span> Accès au site</h2>
+              <ul>
+                <li>L’accès au Site est <strong>gratuit</strong> pour tout utilisateur disposant d’une connexion Internet.</li>
+                <li>UniverSejour peut <strong>modifier, suspendre ou interrompre</strong> tout ou partie du Site, sans préavis.</li>
+              </ul>
+            </div>
+
+            <div id="cgu-3" class="cgu-section">
+              <h2><span class="num">3</span> Création et gestion de compte</h2>
+              <p>L’accès à certaines fonctionnalités nécessite la création d’un compte. L’utilisateur s’engage à :</p>
+              <ul>
+                <li>Fournir des informations <strong>exactes, complètes et à jour</strong> ;</li>
+                <li>Ne pas <strong>usurper l’identité</strong> d’un tiers ;</li>
+                <li>Maintenir la <strong>confidentialité</strong> de ses identifiants.</li>
+              </ul>
+              <p>UniverSejour peut <strong>suspendre ou supprimer</strong> un compte en cas de violation des présentes.</p>
+            </div>
+
+            <div id="cgu-4" class="cgu-section">
+              <h2><span class="num">4</span> Utilisation du site</h2>
+              <p>Il est interdit de :</p>
+              <ul>
+                <li>Publier des contenus <strong>diffamatoires, obscènes, illégaux ou trompeurs</strong> ;</li>
+                <li>Porter atteinte aux <strong>droits de tiers</strong> (vie privée, image, PI, etc.) ;</li>
+                <li>Utiliser le Site à des fins <strong>frauduleuses</strong> ou commerciales non autorisées.</li>
+              </ul>
+              <p>UniverSejour peut <strong>retirer</strong> tout contenu non conforme.</p>
+            </div>
+
+            <div id="cgu-5" class="cgu-section">
+              <h2><span class="num">5</span> Contenu & droits des tiers</h2>
+              <p>Les utilisateurs garantissent disposer des <strong>droits nécessaires</strong> sur les contenus publiés. Tout signalement peut être adressé via la page Contact.</p>
+            </div>
+
+            <div id="cgu-6" class="cgu-section">
+              <h2><span class="num">6</span> Réservations & paiements</h2>
+              <p>Le Site met en relation hôtes et voyageurs. Sauf mention contraire, UniverSejour n’est pas partie aux contrats. Les modalités
+                (réservation, paiement, annulation) sont précisées durant le parcours de réservation et/ou les fiches logement.</p>
+            </div>
+
+            <div id="cgu-7" class="cgu-section">
+              <h2><span class="num">7</span> Suspension & résiliation</h2>
+              <ul>
+                <li><strong>Non-respect</strong> des Conditions ;</li>
+                <li><strong>Utilisation frauduleuse</strong> ou abusive ;</li>
+                <li>Demande d’une <strong>autorité compétente</strong>.</li>
+              </ul>
+            </div>
+
+            <div id="cgu-8" class="cgu-section">
+              <h2><span class="num">8</span> Propriété intellectuelle</h2>
+              <p>Le Site et ses éléments sont protégés. Toute utilisation non autorisée est interdite.</p>
+            </div>
+
+            <div id="cgu-9" class="cgu-section">
+              <h2><span class="num">9</span> Données personnelles & cookies</h2>
+              <p>Voir notre <a th:href="@{/confidentialite}" class="brand">Politique de Confidentialité</a>.</p>
+            </div>
+
+            <div id="cgu-10" class="cgu-section">
+              <h2><span class="num">10</span> Responsabilités & garanties</h2>
+              <ul>
+                <li>Service fourni « en l’état », sans garantie d’absence d’erreurs ni de disponibilité continue.</li>
+                <li>Chaque utilisateur demeure responsable de ses engagements.</li>
+                <li>Pas de responsabilité pour <strong>dommages indirects</strong>, perte de données ou de gain.</li>
+              </ul>
+            </div>
+
+            <div id="cgu-11" class="cgu-section">
+              <h2><span class="num">11</span> Modification des conditions</h2>
+              <p>UniverSejour peut modifier les Conditions. Entrée en vigueur dès publication ; l’usage continu vaut acceptation.</p>
+            </div>
+
+            <div id="cgu-12" class="cgu-section">
+              <h2><span class="num">12</span> Droit applicable & juridiction compétente</h2>
+              <p>Droit sénégalais. Compétence exclusive des tribunaux de Dakar (Sénégal).</p>
+            </div>
+
+            <div id="cgu-13" class="cgu-section">
+              <h2><span class="num">13</span> Contact</h2>
+              <ul class="list-unstyled">
+                <li><i class="bi bi-envelope"></i> <a href="mailto:legal@universejour.com" class="brand">legal@universejour.com</a></li>
+                <li><i class="bi bi-geo"></i> Adresse : </li>
+                <li><i class="bi bi-link-45deg"></i> <a href="https://universejour.com" target="_blank" class="brand">universejour.com</a></li>
+              </ul>
+              <p class="legal-note">Version : 1.0 — entrée en vigueur le 18 octobre 2025.</p>
+            </div>
+
+            <div class="mt-4 text-center">
+              <a href="#" class="btn btn-outline-secondary" onclick="window.print()">
+                <i class="bi bi-printer me-2"></i>Imprimer / PDF
+              </a>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div th:replace="fragments/footer :: footer"></div>
+
+  <a href="#" id="backToTop" class="btn btn-primary rounded-pill backtotop" aria-label="Retour en haut">
+    <i class="bi bi-arrow-up"></i>
+  </a>
+
+  <script>
+    (function() {
+      const root = document.documentElement;
+      const btn = document.getElementById('themeToggle');
+      function setTheme(mode) {
+        root.setAttribute('data-bs-theme', mode);
+        localStorage.setItem('us-theme', mode);
+        btn.innerHTML = mode === 'dark'
+          ? '<i class="bi bi-sun me-1"></i> Mode clair'
+          : '<i class="bi bi-moon-stars me-1"></i> Mode sombre';
+      }
+      const saved = localStorage.getItem('us-theme');
+      setTheme(saved || 'light');
+      btn.addEventListener('click', () => {
+        setTheme(root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark');
+      });
+    })();
+
+    (function() {
+      const btt = document.getElementById('backToTop');
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 400) btt.classList.add('show'); else btt.classList.remove('show');
+      });
+    })();
+
+    document.querySelectorAll('.toc .list-group-item').forEach(a => {
+      a.addEventListener('click', () => {
+        document.querySelectorAll('.toc .list-group-item').forEach(x => x.classList.remove('active'));
+        a.classList.add('active');
+      });
+    });
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

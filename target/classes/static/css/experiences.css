@@ -1,0 +1,25 @@
+
+:root{ --media-ratio: 66%; } /* default (~1.52:1) */
+
+/* Phone */
+@media (max-width: 575.98px){ :root{ --media-ratio: 70%; } }
+/* Small tablets */
+@media (min-width: 576px) and (max-width: 767.98px){ :root{ --media-ratio: 66%; } }
+/* Tablets md */
+@media (min-width: 768px) and (max-width: 819.98px){ :root{ --media-ratio: 60%; } }
+/* iPad-ish 820–852 */
+@media (min-width: 820px) and (max-width: 852.98px){ :root{ --media-ratio: 58%; } }
+/* 853–900 (e.g., 853×1280 portrait) */
+@media (min-width: 853px) and (max-width: 900.98px){ :root{ --media-ratio: 56%; } }
+/* Upper tablets */
+@media (min-width: 901px) and (max-width: 991.98px){ :root{ --media-ratio: 56%; } }
+/* Laptops */
+@media (min-width: 992px) and (max-width: 1199.98px){ :root{ --media-ratio: 56.25%; } }
+/* Desktops */
+@media (min-width: 1200px) and (max-width: 1399.98px){ :root{ --media-ratio: 54%; } }
+/* 1366-width laptops */
+@media (min-width: 1366px) and (max-width: 1439.98px){ :root{ --media-ratio: 50%; } }
+/* Wide */
+@media (min-width: 1440px){ :root{ --media-ratio: 48%; } }
+
+.price { white-space: nowrap; }

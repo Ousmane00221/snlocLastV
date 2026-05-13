@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tableau de bord client — UniverSejour</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+
+  <style>
+    :root { --vh: 1vh; --header-h: 64px; }
+
+    .dashboard-shell {
+      min-height: 100dvh; 
+      min-height: calc(var(--vh, 1vh) * 100); 
+      display: flex;
+      flex-direction: column;
+      background: #f7f8fb;
+    }
+
+    .app-header {
+      height: var(--header-h);
+      background: #fff;
+      border-bottom: 1px solid #eef0f3;
+    }
+
+    .app-main {
+      flex: 1 1 auto;
+      min-height: 0; 
+      display: flex;
+    }
+
+    .app-scroll {
+      overflow: auto;
+      -webkit-overflow-scrolling: touch; 
+      width: 100%;
+    }
+
+    /* Cartes modernes */
+    .card {
+      border: none;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+      background: #fff;
+    }
+    .card-header {
+      background: transparent;
+      border-bottom: 1px dashed #e9ecef;
+      font-weight: 600;
+    }
+
+    .kpi .label { color: #6c757d; font-size: .9rem; }
+    .kpi .value { font-weight: 700; font-size: 1.5rem; }
+
+    .h-scroll {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 80%;
+      gap: .75rem;
+      overflow-x: auto;
+      padding-bottom: .25rem;
+      scroll-snap-type: x mandatory;
+    }
+    @media (min-width: 576px) { .h-scroll { grid-auto-columns: 48%; } }
+    @media (min-width: 992px) { .h-scroll { grid-auto-columns: 33%; } }
+    .h-scroll > * { scroll-snap-align: start; }
+
+    .list-item + .list-item {
+      border-top: 1px dashed #e9ecef;
+      margin-top: .75rem;
+      padding-top: .75rem;
+    }
+
+    .badge-soft {
+      background: #f1f3f5;
+      color: #495057;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body class="dashboard-shell">
+
+  <nav class="navbar app-header sticky-top">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold" href="/">
+        <i class="fa-solid fa-house-chimney text-primary me-2"></i>UniverSejour
+      </a>
+      <div class="ms-auto d-flex align-items-center gap-2">
+        <a class="btn btn-outline-secondary btn-sm" th:href="@{/logements}">
+          <i class="fa-solid fa-magnifying-glass me-1"></i> Rechercher
+        </a>
+        <div class="dropdown">
+          <button class="btn btn-light btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+            <i class="fa-regular fa-circle-user me-1"></i>
+            <span th:text="${client != null} ? ${client.prenom} : 'Compte'">Compte</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" th:href="@{/profil}"><i class="fa-regular fa-id-card me-2"></i>Profil</a></li>
+            <li><a class="dropdown-item" th:href="@{/bookings/mes-reservations}"><i class="fa-regular fa-calendar-check me-2"></i>Réservations</a></li>
+              <li th:if="${#authorization.expression('hasRole(''HOTE'')')}">
+			    <hr class="dropdown-divider"/>
+			  </li>
+			
+			  <li th:if="${#authorization.expression('hasRole(''HOTE'')')}">
+			    <a class="dropdown-item" th:href="@{/hote/dashboard}">
+			      <i class="fa-solid fa-house-user me-2"></i>Espace hôte
+			    </a>
+			  </li>
+			
+			  <li th:if="${#authorization.expression('hasRole(''HOTE'')')}">
+			    <a class="dropdown-item" th:href="@{/hote/logements}">
+			      <i class="fa-solid fa-building me-2"></i>Gérer mes logements
+			    </a>
+			  </li>
+            <li><hr class="dropdown-divider"/></li>
+            <li><a class="dropdown-item text-danger" th:href="@{/logout}"><i class="fa-solid fa-right-from-bracket me-2"></i>Déconnexion</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="app-main">
+    <div class="app-scroll">
+      <div class="container-lg py-3 py-md-4">
+
+        <div class="row g-3 mb-1">
+          <div class="col-12">
+            <div class="card p-3 p-md-4">
+              <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                <div>
+                  <h1 class="h4 mb-1">
+                    Bonjour <span class="text-primary" th:text="${client != null} ? ${client.prenom} : 'cher client'">cher client</span>
+                  </h1>
+                  <p class="text-secondary mb-0">Aperçu rapide de vos activités.</p>
+                </div>
+                <div class="d-flex gap-2">
+                  <a class="btn btn-primary" th:href="@{/logements}">
+                    <i class="fa-solid fa-magnifying-glass me-2"></i> Trouver un logement
+                  </a>
+                  <a class="btn btn-outline-secondary" th:href="@{/profil}">
+                    <i class="fa-regular fa-pen-to-square me-2"></i> Modifier mon profil
+                  </a>
+                  <a class="btn btn-outline-success"
+					   th:if="${#authorization.expression('hasRole(''HOTE'')')}"
+					   th:href="@{/hote/logements}">
+					  <i class="fa-solid fa-building me-2"></i>Gérer mes logements
+					</a>
+                  
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-2">
+          <div class="col-6 col-md-3">
+            <div class="card p-3 kpi">
+              <div class="label">Réservations</div>
+              <div class="value" th:text="${nbReservations} ?: 0">0</div>
+            </div>
+          </div>
+          
+          <div class="col-6 col-md-3">
+            <div class="card p-3 kpi">
+              <div class="label">Favoris</div>
+              <div class="value" th:text="${nbFavoris} ?: 0">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="card p-3 kpi">
+              <div class="label">Avis</div>
+              <div class="value" th:text="${nbAvis} ?: 0">0</div>
+            </div>
+          </div>
+         
+        </div>
+
+        <div class="row g-3">
+          <div class="col-12 col-lg-8">
+            <div class="card">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Réservations à venir</span>
+                <a class="btn btn-sm btn-light" th:href="@{/bookings/mes-reservations}">
+                  Voir tout <i class="fa-solid fa-chevron-right ms-1"></i>
+                </a>
+              </div>
+              <div class="card-body">
+                <div th:if="${bookings != null}">
+                  <div th:if="${#lists.isEmpty(bookings)}" class="text-secondary">Aucune réservation pour l’instant.</div>
+
+                  <div th:each="b : ${bookings}" class="list-item">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                      <div>
+                        <div class="fw-semibold" th:text="${b.listing != null} ? ${b.listing.titre} : 'Logement'">Logement</div>
+                        <div class="small text-secondary">
+                          <i class="fa-regular fa-calendar me-1"></i>
+                          <span th:text="${b.dateDebut}!=null ? ${#temporals.format(b.dateDebut,'dd/MM/yyyy')} : '—'">—</span>
+                          —
+                          <span th:text="${b.dateFin}!=null ? ${#temporals.format(b.dateFin,'dd/MM/yyyy')} : '—'">—</span>
+                          <span class="ms-2 badge badge-soft" th:text="${b.statut}?:'EN_ATTENTE'">EN_ATTENTE</span>
+                        </div>
+                        <div class="small mt-1 text-secondary" th:if="${b.listing != null && b.listing.adresse != null}">
+                          <i class="fa-solid fa-location-dot me-1"></i>
+                          <span th:text="${b.listing.adresse.ville} + ', ' + ${b.listing.adresse.pays}">—</span>
+                        </div>
+                      </div>
+                      <div class="text-end">
+                        <div class="fw-semibold" th:text="${#numbers.formatDecimal(b.montantTotal != null ? b.montantTotal : 0, 1, 'POINT', 0, 'COMMA')} + ' FCFA'">0 FCFA</div>
+                        <div class="mt-2 d-flex gap-2 justify-content-end">
+                          <a class="btn btn-sm btn-outline-primary" th:href="@{'/booking/details/' + ${b.id}}">
+                            <i class="fa-regular fa-eye me-1"></i> Détails
+                          </a>
+                          <a class="btn btn-sm btn-primary" th:if="${b.statut != null and b.statut.name() == 'EN_ATTENTE'}" th:href="@{'/paiement/checkout/' + ${b.id}}">
+                            <i class="fa-solid fa-receipt me-1"></i> Payer
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div th:if="${bookings == null}">
+                  <div th:if="${(nbReservations ?: 0) == 0}" class="text-secondary">Aucune réservation pour l’instant.</div>
+                  <div th:if="${(nbReservations ?: 0) > 0}" class="text-secondary">
+                    Vous avez <strong th:text="${nbReservations}">0</strong> réservation(s). <a th:href="@{/booking/mes-reservations}">Voir la liste</a>.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-lg-4">
+            <div class="card">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Favoris récents</span>
+                <a class="btn btn-sm btn-light" th:href="@{/favorites/me}">
+                  Voir tout <i class="fa-solid fa-chevron-right ms-1"></i>
+                </a>
+              </div>
+              <div class="card-body">
+                <div th:if="${favoris != null}">
+                  <div th:if="${#lists.isEmpty(favoris)}" class="text-secondary">Aucun favori pour le moment.</div>
+
+                  <div class="h-scroll" th:if="${!#lists.isEmpty(favoris)}">
+                    <div class="card" th:each="f : ${favoris}">
+                      <div class="ratio ratio-16x9 bg-light rounded-top">
+                        <img th:if="${f.listing != null && !#lists.isEmpty(f.listing.images)}"
+                             th:src="${f.listing.images[0].url}" alt="Image logement"
+                             class="w-100 h-100 object-fit-cover rounded-top">
+                        <div th:if="${f.listing == null || #lists.isEmpty(f.listing.images)}"
+                             class="d-flex align-items-center justify-content-center text-secondary">
+                          <i class="fa-regular fa-image me-2"></i>Pas d’image
+                        </div>
+                      </div>
+                      <div class="card-body">
+                        <div class="fw-semibold text-truncate" th:text="${f.listing != null} ? ${f.listing.titre} : 'Logement'">Logement</div>
+                        <div class="small text-secondary text-truncate" th:if="${f.listing != null && f.listing.adresse != null}"
+                             th:text="${f.listing.adresse.ville} + ', ' + ${f.listing.adresse.pays}">—</div>
+                        <div class="mt-2 d-flex justify-content-between align-items-center">
+                          <span class="fw-semibold" th:text="${f.listing != null} ? ${#numbers.formatDecimal(f.listing.prixParNuit,1,'POINT',0,'COMMA')} + ' FCFA/nuit' : '—'">—</span>
+                          <a class="btn btn-sm btn-outline-primary" th:href="@{'/logements/details/' + ${f.listing.id}}">
+                            Voir <i class="fa-solid fa-arrow-up-right-from-square ms-1"></i>
+                          </a>
+                        </div>
+                      </div>
+                    </div><!-- /each -->
+                  </div>
+                </div>
+
+                <div th:if="${favoris == null}">
+                  <div th:if="${(nbFavoris ?: 0) == 0}" class="text-secondary">Aucun favori pour le moment.</div>
+                  <div th:if="${(nbFavoris ?: 0) > 0}" class="text-secondary">
+                    Vous avez <strong th:text="${nbFavoris}">0</strong> favori(s). <a th:href="@{/favorites/me}">Voir la liste</a>.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Mes avis</span>
+               
+              </div>
+              <div class="card-body">
+                <div th:if="${reviews != null}">
+                  <div th:if="${#lists.isEmpty(reviews)}" class="text-secondary">Aucun avis publié.</div>
+                  <div class="row g-3" th:if="${!#lists.isEmpty(reviews)}">
+                    <div class="col-12 col-md-6 col-lg-4" th:each="r : ${reviews}">
+                      <div class="card h-100 p-3">
+                        <div class="fw-semibold text-truncate" th:text="${r.listing != null} ? ${r.listing.titre} : 'Logement'">Logement</div>
+                        <div class="small text-secondary">
+                          <i class="fa-regular fa-calendar me-1"></i>
+                          <span th:text="${r.dateAvis}!=null ? ${#temporals.format(r.dateAvis,'dd/MM/yyyy')} : '—'">—</span>
+                        </div>
+                        <div class="mt-1">
+                          <span th:each="i : ${#numbers.sequence(1, r.note)}" class="text-warning"><i class="fa-solid fa-star"></i></span>
+                          <span th:each="i : ${#numbers.sequence(r.note + 1, 5)}" class="text-secondary"><i class="fa-regular fa-star"></i></span>
+                        </div>
+                        <div class="small mt-2 text-secondary" th:text="${r.commentaire}">—</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div th:if="${reviews == null}">
+                  <div th:if="${(nbAvis ?: 0) == 0}" class="text-secondary">Aucun avis publié.</div>
+                  <div th:if="${(nbAvis ?: 0) > 0}" class="text-secondary">
+                    Vous avez <strong th:text="${nbAvis}">0</strong> avis. <a th:href="@{/avis}">Gérer</a>.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="py-3 d-lg-none"></div>
+      </div>
+    </div>
+  </div>
+<div th:replace="fragments/footer :: footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    function setVhVar() {
+      const vh = window.innerHeight * 0.01;
+      document.documentElement.style.setProperty('--vh', vh + 'px');
+    }
+    setVhVar();
+    window.addEventListener('resize', setVhVar);
+    window.addEventListener('orientationchange', setVhVar);
+  </script>
+</body>
+</html>

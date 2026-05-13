@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>Disponibilités</title></head>
+<body>
+<h1>Disponibilités des logements</h1>
+<a th:href="@{/disponibilites/new}">Ajouter une disponibilité</a>
+<table>
+    <thead>
+    <tr>
+        <th>Logement</th>
+        <th>Du</th>
+        <th>Au</th>
+        <th>Disponible ?</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="d : ${disponibilites}">
+        <td th:text="${d.listing.titre}">Maison</td>
+        <td th:text="${d.dateDebut}">2025-08-01</td>
+        <td th:text="${d.dateFin}">2025-08-15</td>
+        <td th:text="${d.disponible ? 'Oui' : 'Non'}"></td>
+        <td>
+            <a th:href="@{'/disponibilites/edit/' + ${d.id}}">Modifier</a> |
+            <a th:href="@{'/disponibilites/delete/' + ${d.id}}" onclick="return confirm('Confirmer ?')">Supprimer</a>
+        </td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

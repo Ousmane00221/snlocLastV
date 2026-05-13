@@ -1,0 +1,53 @@
+<aside class="sidebar scroll-y" id="sidebar" th:fragment="adminSidebar(active)">
+  <div class="p-3 pb-2 brand">Menu</div>
+
+  <ul class="list-unstyled px-2">
+    <li class="mb-1">
+      <a th:href="@{/admin/dashboard}" th:classappend="${active}=='dashboard'?' active':''">
+        <i class="fa-solid fa-chart-line"></i><span>Dashboard</span>
+      </a>
+    </li>
+
+    <li class="mb-1">
+      <a th:href="@{/admin/logements}" th:classappend="${active}=='logements'?' active':''">
+        <i class="fa-solid fa-building"></i><span>Logements</span>
+      </a>
+    </li>
+
+    <li class="mb-1">
+      <a th:href="@{/bookings}" th:classappend="${active}=='bookings'?' active':''">
+        <i class="fa-regular fa-calendar-check"></i><span>Réservations</span>
+      </a>
+    </li>
+
+    <li class="mb-1">
+      <a th:href="@{/clients}" th:classappend="${active}=='clients'?' active':''">
+        <i class="fa-regular fa-address-card"></i><span>Clients</span>
+      </a>
+    </li>
+
+    <li class="mb-1">
+      <a th:href="@{/admin/hotes}" th:classappend="${active}=='hotes'?' active':''">
+        <i class="fa-regular fa-address-card"></i><span>Hôtes</span>
+      </a>
+    </li>
+
+    <li class="mb-1">
+      <a th:href="@{/admin/experiences}" th:classappend="${active}=='experiences'?' active':''">
+        <i class="fa-solid fa-icons"></i><span>Loisirs</span>
+      </a>
+    </li>
+
+    <li class="mb-1">
+      <a th:href="@{/reviews}" th:classappend="${active}=='reviews'?' active':''">
+        <i class="fa-regular fa-star"></i><span>Avis</span>
+      </a>
+    </li>
+
+    <li class="mb-1">
+      <a th:href="@{/favorites}" th:classappend="${active}=='favorites'?' active':''">
+        <i class="fa-regular fa-heart"></i><span>Favoris</span>
+      </a>
+    </li>
+  </ul>
+</aside>

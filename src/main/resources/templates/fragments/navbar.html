@@ -1,0 +1,85 @@
+<div th:fragment="navbar(active)">
+  <nav class="navbar navbar-expand-lg bg-white shadow-sm border-bottom sticky-top">
+    <div class="container">
+
+<a class="navbar-brand d-inline-flex align-items-center" th:href="@{/}" aria-label="Accueil UniverSejour">
+  <img  th:src="@{/img/logo.jpg}" src="/img/logo.jpg"   alt="UniverSejour"
+    height="50"
+    class="logo"
+    loading="eager"
+    decoding="async">
+</a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse justify-content-end" id="navbarNavAltMarkup">
+        <div class="navbar-nav align-items-center gap-3">
+
+          <a class="nav-link"
+             th:href="@{/logements}"
+             th:classappend="${active} == 'logements' ? ' active' : ''"
+             th:attr="aria-current=${active} == 'logements' ? 'page' : null">
+            Logements
+          </a>
+
+          <a class="nav-link"
+             th:href="@{/experiences}"
+             th:classappend="${active} == 'experiences' ? ' active' : ''"
+             th:attr="aria-current=${active} == 'experiences' ? 'page' : null">
+            Loisirs
+          </a>
+
+          <a class="nav-link"
+             th:href="@{/contact}"
+             th:classappend="${active} == 'contact' ? ' active' : ''"
+             th:attr="aria-current=${active} == 'contact' ? 'page' : null">
+            Contact
+          </a>
+
+<div th:if="${!#authorization.expression('hasRole(''HOTE'')')}">
+  <a class="btn btn-outline-success rounded-pill px-3 fw-semibold"
+     th:href="@{/devenir-hote}"
+     th:classappend="${active} == 'devenir-hote' ? ' active' : ''"
+     th:attr="aria-current=${active} == 'devenir-hote' ? 'page' : null">
+    <i class="bi bi-house-add me-2"></i> Devenir hôte
+  </a>
+</div>
+
+
+		<div th:if="${#authorization.expression('hasRole(''CLIENT'')')}" class="d-flex align-items-center gap-2">
+		  <a th:href="@{/client/dashboard}" class="btn btn-outline-primary rounded-pill px-3">
+		    <i class="bi bi-person-circle me-2"></i> Tableau de bord
+		  </a>
+		</div>
+		
+		<div th:if="${#authorization.expression('hasRole(''HOTE'')')}" class="d-flex align-items-center gap-2">
+		  <a th:href="@{/hote/dashboard}" class="btn btn-outline-success rounded-pill px-3">
+		    <i class="bi bi-house-door me-2"></i> Espace hôte
+		  </a>
+		</div>
+
+          <div th:if="${#authorization.expression('hasRole(''ADMIN'')')}" class="d-flex align-items-center gap-2">
+            <a th:href="@{/admin/dashboard}"
+               class="btn btn-outline-danger rounded-pill d-flex align-items-center px-3"
+               th:classappend="${active} == 'admin-dashboard' ? ' active' : ''"
+               th:attr="aria-current=${active} == 'admin-dashboard' ? 'page' : null">
+              <i class="bi bi-shield-lock me-2"></i> Admin
+            </a>
+          </div>
+
+          <div th:if="${!#authorization.expression('isAuthenticated()')}" class="d-flex align-items-center gap-2">
+            <a th:href="@{/seconnecter}"
+               class="btn btn-primary rounded-pill d-flex align-items-center px-3"
+               th:classappend="${active} == 'login' ? ' active' : ''"
+               th:attr="aria-current=${active} == 'login' ? 'page' : null">
+              <i class="bi bi-box-arrow-in-right me-2"></i> Connexion
+            </a>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </nav>
+</div>

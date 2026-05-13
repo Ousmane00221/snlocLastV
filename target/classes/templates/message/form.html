@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>Envoyer un Message</title></head>
+<body>
+<h1 th:text="${message.id == null ? 'Envoyer un message' : 'Modifier le message'}"></h1>
+
+<form th:action="@{/messages/save}" th:object="${message}" method="post">
+    <input type="hidden" th:field="*{id}" />
+
+    <label>Expéditeur (Client) :</label>
+    <select th:field="*{expediteur}" required>
+        <option th:each="c : ${clients}" th:value="${c}" th:text="${c.nom + ' ' + c.prenom}"></option>
+    </select><br/>
+
+    <label>Destinataire (Hôte) :</label>
+    <select th:field="*{destinataire}" required>
+        <option th:each="h : ${hotes}" th:value="${h}" th:text="${h.nom + ' ' + h.prenom}"></option>
+    </select><br/>
+
+    <label>Contenu :</label>
+    <textarea th:field="*{contenu}" required></textarea><br/>
+
+    <label>Lu :</label>
+    <input type="checkbox" th:field="*{lu}" /><br/>
+
+    <button type="submit">Envoyer</button>
+</form>
+
+<a th:href="@{/messages}">Retour</a>
+</body>
+</html>

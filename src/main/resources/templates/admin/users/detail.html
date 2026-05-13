@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Utilisateur — Admin | UniverSejour</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>.rounded-4{border-radius:1rem!important}</style>
+</head>
+<body class="bg-light">
+
+<div th:replace="fragments/navbar :: navbar('admin-dashboard')"></div>
+
+<main class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h5 mb-0">Fiche utilisateur</h1>
+    <a th:href="@{/admin/users}" class="btn btn-outline-secondary btn-sm">Retour</a>
+  </div>
+
+  <div class="bg-white border shadow-sm rounded-4 p-3 p-md-4">
+    <div class="row g-4">
+      <div class="col-md-6">
+        <h2 class="h6">Identité</h2>
+        <div class="small text-muted">ID : <span th:text="${user.id}">0</span></div>
+        <div class="mt-2"><strong>Email :</strong> <span th:text="${user.email}">—</span></div>
+        <div class="mt-1"><strong>Nom :</strong> <span th:text="${user.nom}">—</span></div>
+        <div class="mt-1"><strong>Prénom :</strong> <span th:text="${user.prenom}">—</span></div>
+        <div class="mt-1"><strong>Créé le :</strong>
+          <span th:text="${user.dateCreation != null ? #temporals.format(user.dateCreation,'dd/MM/yyyy HH:mm') : '—'}">—</span>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <h2 class="h6">Compte</h2>
+        <div class="mt-1">
+          <strong>Rôle :</strong>
+          <span class="badge bg-primary" th:text="${user.role}">USER</span>
+        </div>
+        <div class="mt-1">
+          <strong>Activé :</strong>
+          <span th:text="${user.enabled} ? 'Oui' : 'Non'">Oui</span>
+        </div>
+      </div>
+    </div>
+
+    <hr class="my-4">
+
+    <div class="row g-4">
+      <div class="col-md-6">
+        <h2 class="h6">Profil client</h2>
+        <div class="text-muted small" th:if="${client == null}">— Aucun profil client</div>
+        <div th:if="${client != null}">
+          <div class="mt-1"><strong>Nom :</strong> <span th:text="${client.nom}">—</span></div>
+          <div class="mt-1"><strong>Prénom :</strong> <span th:text="${client.prenom}">—</span></div>
+          <div class="mt-1"><strong>Téléphone :</strong> <span th:text="${client.telephone}">—</span></div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <h2 class="h6">Profil hôte</h2>
+        <div class="text-muted small" th:if="${hote == null}">— Aucun profil hôte</div>
+        <div th:if="${hote != null}">
+          <div class="mt-1"><strong>Nom :</strong> <span th:text="${hote.nom}">—</span></div>
+          <div class="mt-1"><strong>Prénom :</strong> <span th:text="${hote.prenom}">—</span></div>
+          <div class="mt-1"><strong>Téléphone :</strong> <span th:text="${hote.telephone}">—</span></div>
+          <div class="mt-1"><strong>Inscription :</strong>
+            <span th:text="${hote.dateInscription != null ? #temporals.format(hote.dateInscription,'dd/MM/yyyy') : '—'}">—</span>
+          </div>
+          <div class="mt-1"><strong>Logements :</strong>
+            <span th:text="${hote.listings != null ? #lists.size(hote.listings) : 0}">0</span>
+            <a class="btn btn-sm btn-outline-primary ms-2" th:href="@{'/admin/listings?hostId=' + ${hote.id}}">Voir</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="my-4">
+
+    <div class="row g-4">
+      <div class="col-md-6">
+        <h2 class="h6">Réservations récentes</h2>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead class="table-light"><tr><th>#</th><th>Logement</th><th>Dates</th><th>Montant</th><th>Statut</th></tr></thead>
+            <tbody>
+            <tr th:each="b : ${recentBookings}">
+              <td th:text="${b.id}">0</td>
+              <td th:text="${b.listing != null ? b.listing.titre : '—'}">—</td>
+              <td th:text="${#temporals.format(b.dateDebut,'dd/MM')} + ' - ' + ${#temporals.format(b.dateFin,'dd/MM')}">—</td>
+              <td th:text="${#numbers.formatDecimal(b.montantTotal,0,0)} + ' FCFA'">0 FCFA</td>
+              <td><span class="badge" th:text="${b.statut}"
+                        th:classappend="${b.statut.name()=='CONFIRMEE'} ? ' bg-success' 
+                                       : (${b.statut.name()=='EN_ATTENTE'} ? ' bg-secondary' : ' bg-danger')">EN_ATTENTE</span></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(recentBookings)}">
+              <td colspan="5" class="text-muted text-center">— Aucune réservation récente</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <h2 class="h6">Avis récents</h2>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead class="table-light"><tr><th>#</th><th>Logement</th><th>Note</th><th>Date</th></tr></thead>
+            <tbody>
+            <tr th:each="r : ${recentReviews}">
+              <td th:text="${r.id}">0</td>
+              <td th:text="${r.listing != null ? r.listing.titre : '—'}">—</td>
+              <td th:text="${r.note}">—</td>
+              <td th:text="${#temporals.format(r.dateAvis,'dd/MM/yyyy')}">—</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(recentReviews)}">
+              <td colspan="4" class="text-muted text-center">— Aucun avis récent</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

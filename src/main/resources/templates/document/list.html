@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>Documents</title></head>
+<body>
+<h1>Liste des documents</h1>
+<a th:href="@{/documents/new}">Ajouter un document</a>
+<table>
+    <thead>
+    <tr>
+        <th>Client</th>
+        <th>Nom</th>
+        <th>Type</th>
+        <th>Date</th>
+        <th>Lien</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="doc : ${documents}">
+        <td th:text="${doc.client.nom + ' ' + doc.client.prenom}">Client</td>
+        <td th:text="${doc.nomFichier}">Nom</td>
+        <td th:text="${doc.typeMime}">Type</td>
+        <td th:text="${doc.dateAjout}">Date</td>
+        <td><a th:href="${doc.urlStockage}" target="_blank">Voir</a></td>
+        <td>
+            <a th:href="@{'/documents/edit/' + ${doc.id}}">Modifier</a> |
+            <a th:href="@{'/documents/delete/' + ${doc.id}}" onclick="return confirm('Supprimer ?')">Supprimer</a>
+        </td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

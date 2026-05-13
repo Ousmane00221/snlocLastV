@@ -1,0 +1,40 @@
+<div th:fragment="footer">
+  <footer class="bg-white text-dark pt-5 pb-3 mt-5 border-top">
+    <div class="container">
+      <div class="row g-4 text-center text-md-start">
+        
+        <div class="col-md-4">
+          <h5 class="fw-bold text-primary">UniverSejour</h5>
+          <p>
+            La meilleure plateforme de location de logements au Sénégal.
+            Trouvez votre hébergement idéal pour vos vacances ou vos déplacements.
+          </p>
+        </div>
+
+        <div class="col-md-4">
+          <h6 class="fw-bold text-primary">Liens utiles</h6>
+          <ul class="list-unstyled mb-0">
+            <li><a th:href="@{/logements}" class="text-dark text-decoration-none d-block py-1">Logements</a></li>
+            <li><a th:href="@{/experiences}" class="text-dark text-decoration-none d-block py-1">Loisirs</a></li>
+            <li><a th:href="@{/contact}" class="text-dark text-decoration-none d-block py-1">Contact</a></li>
+          </ul>
+        </div>
+
+        <div class="col-md-4">
+          <h6 class="fw-bold text-primary">Légal</h6>
+          <ul class="list-unstyled mb-0">
+            <li><a th:href="@{/cgu}" class="text-dark text-decoration-none d-block py-1">Conditions d’utilisation</a></li>
+              </ul>
+        </div>
+
+      </div>
+
+      <hr class="border-secondary my-4">
+
+      <div class="text-center small text-muted">
+        &copy; 2025 <strong>UniverSejour</strong>. Tous droits réservés. |
+        Développé par <strong>TekInfini.0</strong>
+      </div>
+    </div>
+  </footer>
+</div>

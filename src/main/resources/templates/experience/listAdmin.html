@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Admin • Expériences | UniverSejour</title>
+
+  <!-- Bootstrap + Icônes -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+  <link rel="stylesheet" th:href="@{/css/home.css}">
+  <link rel="stylesheet" th:href="@{/css/snloc-ui.css}">
+
+  <style>
+    .page-intro {
+      background: linear-gradient(180deg, #fff 0%, #f8f9fa 100%);
+      border-bottom: 1px solid rgba(0,0,0,.05);
+    }
+    .text-truncate-2 {
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .listing-card img { transition: transform .35s ease; }
+    .listing-card:hover img { transform: scale(1.03); }
+    .sticky-aside { position: sticky; top: 88px; }
+    .table thead th { white-space: nowrap; }
+    .mini-thumb {
+      width: 64px; height: 48px; border-radius: 10px; overflow: hidden;
+      background: #f1f3f5; flex: 0 0 auto;
+    }
+    .mini-thumb img { width: 100%; height: 100%; object-fit: cover; display:block; }
+    .chip {
+      display:inline-flex; align-items:center; gap:.4rem;
+      padding:.35rem .6rem; border-radius: 999px;
+      background:#f1f3f5; color:#495057; font-size:.85rem; font-weight:600;
+    }
+    .btn-icon { display:inline-flex; align-items:center; gap:.4rem; }
+  </style>
+</head>
+
+<body class="bg-light text-dark">
+  <div th:replace="~{fragments/navbar :: navbar('experiences')}"></div>
+
+  <main>
+    <section class="page-intro py-4">
+      <div class="container">
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-2">
+          <div>
+            <h1 class="h3 mb-1 fw-semibold">Administration • Expériences</h1>
+            <p class="text-muted small mb-0">
+              <span th:text="${experiences != null} ? ${#lists.size(experiences)} + ' expérience(s)' : '—'">—</span>
+              • Gestion (créer, modifier, supprimer)
+            </p>
+          </div>
+
+          <div class="d-flex gap-2">
+            <a class="btn btn-primary btn-icon"
+               th:href="@{/experiences/create}">
+              <i class="bi bi-plus-lg"></i> Nouvelle expérience
+            </a>
+            <a class="btn btn-outline-secondary btn-icon"
+               th:href="@{/experiences}">
+              <i class="bi bi-eye"></i> Vue publique
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-4">
+      <div class="container">
+        <div class="row g-4">
+          <div class="col-12 col-lg-8">
+
+            <div th:if="${success != null}" class="alert alert-success d-flex align-items-center">
+              <i class="bi bi-check-circle-fill me-2"></i>
+              <span th:text="${success}">Action réussie.</span>
+            </div>
+            <div th:if="${error != null}" class="alert alert-danger d-flex align-items-center">
+              <i class="bi bi-exclamation-triangle-fill me-2"></i>
+              <span th:text="${error}">Une erreur est survenue.</span>
+            </div>
+
+            <div th:if="${#lists.isEmpty(experiences)}"
+                 class="text-center py-5 my-2 bg-white shadow-sm rounded-4 border">
+              <div class="display-6 mb-2">Aucune expérience</div>
+              <p class="text-muted mb-3">Créez votre première activité pour l’afficher sur le site.</p>
+              <a class="btn btn-primary btn-icon" th:href="@{/experiences/create}">
+                <i class="bi bi-plus-lg"></i> Créer une expérience
+              </a>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4" th:if="${!#lists.isEmpty(experiences)}">
+              <div class="card-body">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                  <div class="chip">
+                    <i class="bi bi-list-ul"></i>
+                    <span th:text="${#lists.size(experiences)} + ' élément(s)'">0 élément</span>
+                  </div>
+
+                  <div class="input-group" style="max-width: 360px;">
+                    <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                    <input id="expSearch" type="search" class="form-control" placeholder="Rechercher (titre, lieu)…">
+                  </div>
+                </div>
+
+                <div class="table-responsive">
+                  <table class="table align-middle">
+                    <thead>
+                      <tr>
+                        <th>Expérience</th>
+                        <th>Lieu</th>
+                        <th class="text-end">Prix</th>
+                        <th class="text-end">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="expTableBody">
+                      <tr th:each="exp : ${experiences}" class="exp-row">
+                        <td>
+                          <div class="d-flex align-items-center gap-3">
+                            <div class="mini-thumb">
+                              <img th:if="${exp.imageUrl != null}" th:src="${exp.imageUrl}" th:alt="${exp.titre}">
+                              <div th:if="${exp.imageUrl == null}"
+                                   class="w-100 h-100 d-flex align-items-center justify-content-center text-muted">
+                                <i class="bi bi-image"></i>
+                              </div>
+                            </div>
+
+                            <div class="min-w-0">
+                              <div class="fw-semibold text-truncate exp-title" th:text="${exp.titre}">Titre</div>
+                              <div class="small text-muted text-truncate">
+                                ID: <span th:text="${exp.id}">0</span>
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+
+                        <td class="exp-lieu">
+                          <span th:text="${exp.lieu}">—</span>
+                        </td>
+
+                        <td class="text-end">
+                          <span class="fw-semibold" th:text="${#numbers.formatDecimal(exp.prix, 0, 0)}">0</span>
+                          <span class="text-muted">FCFA</span>
+                        </td>
+
+                        <td class="text-end">
+                          <div class="d-inline-flex gap-2">
+                            <a class="btn btn-sm btn-outline-secondary btn-icon"
+                               th:href="@{'/experiences/' + ${exp.id}}"
+                               title="Voir">
+                              <i class="bi bi-eye"></i>
+                            </a>
+
+                            <a class="btn btn-sm btn-outline-primary btn-icon"
+                               th:href="@{'/experiences/edit/' + ${exp.id}}"
+                               title="Modifier">
+                              <i class="bi bi-pencil-square"></i>
+                            </a>
+
+                            <form th:action="@{'/experiences/delete/' + ${exp.id}}"
+                                  method="post"
+                                  class="d-inline"
+                                  onsubmit="return confirm('Supprimer cette expérience ? Cette action est irréversible.');">
+                              <input type="hidden" th:if="${_csrf != null}"
+                                     th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                              <button type="submit" class="btn btn-sm btn-danger btn-icon" title="Supprimer">
+                                <i class="bi bi-trash"></i>
+                              </button>
+                            </form>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <p class="text-muted small mb-0">
+                  Conseil : utilisez “Modifier” pour remplacer l’image (si votre form le permet) ou ajuster le prix/le lieu.
+                </p>
+              </div>
+            </div>
+          </div>
+
+      
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div th:replace="fragments/footer :: footer"></div>
+
+  <script>
+    (function () {
+      const input = document.getElementById('expSearch');
+      if (!input) return;
+      input.addEventListener('input', function () {
+        const q = (this.value || '').toLowerCase().trim();
+        const rows = document.querySelectorAll('#expTableBody .exp-row');
+        rows.forEach(row => {
+          const title = (row.querySelector('.exp-title')?.textContent || '').toLowerCase();
+          const lieu  = (row.querySelector('.exp-lieu')?.textContent || '').toLowerCase();
+          const ok = !q || title.includes(q) || lieu.includes(q);
+          row.style.display = ok ? '' : 'none';
+        });
+      });
+    })();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

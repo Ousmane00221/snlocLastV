@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administration — Hôtes | UniverSejour</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>.stat-card{border-radius:1rem}.rounded-4{border-radius:1rem!important}.badge-status{letter-spacing:.2px}</style>
+</head>
+<body class="bg-light">
+
+<div th:replace="fragments/navbar :: navbar('admin-dashboard')"></div>
+
+<main class="container py-4">
+
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <div>
+      <h1 class="h5 mb-1">Gestion des hôtes</h1>
+      <div class="text-muted small">Validez les demandes et suivez les hôtes actifs.</div>
+    </div>
+    <div class="d-flex gap-2">
+      <div class="stat-card bg-white border shadow-sm p-3">
+        <div class="small text-muted">En attente</div>
+        <div class="fs-5 fw-semibold" th:text="${countEnAttente}">0</div>
+      </div>
+      <div class="stat-card bg-white border shadow-sm p-3">
+        <div class="small text-muted">Approuvées</div>
+        <div class="fs-5 fw-semibold" th:text="${countApprouvees}">0</div>
+      </div>
+      <div class="stat-card bg-white border shadow-sm p-3">
+        <div class="small text-muted">Refusées</div>
+        <div class="fs-5 fw-semibold" th:text="${countRefusees}">0</div>
+      </div>
+      <div class="stat-card bg-white border shadow-sm p-3">
+        <div class="small text-muted">Hôtes actifs</div>
+        <div class="fs-5 fw-semibold" th:text="${countHotesActifs}">0</div>
+      </div>
+    </div>
+  </div>
+
+  <ul class="nav nav-tabs" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" id="demandes-tab" data-bs-toggle="tab" data-bs-target="#demandes"
+              type="button" role="tab">Demandes</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="hotes-tab" data-bs-toggle="tab" data-bs-target="#hotes"
+              type="button" role="tab">Hôtes actifs</button>
+    </li>
+  </ul>
+
+  <div class="tab-content bg-white border border-top-0 rounded-bottom rounded-4 shadow-sm p-3 p-md-4">
+
+    <div class="tab-pane fade show active" id="demandes" role="tabpanel">
+      <form method="get" th:action="@{/admin/hotes}" class="row g-2 align-items-end mb-3">
+        <div class="col-12 col-md-3">
+          <label class="form-label small text-muted">Statut</label>
+          <select name="statut" class="form-select">
+            <option th:value="EN_ATTENTE" th:selected="${statut == 'EN_ATTENTE'}">En attente</option>
+            <option th:value="APPROUVEE" th:selected="${statut == 'APPROUVEE'}">Approuvées</option>
+            <option th:value="REFUSEE"  th:selected="${statut == 'REFUSEE'}">Refusées</option>
+            <option th:value="TOUS"     th:selected="${statut == 'TOUS'}">Tous</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-5">
+          <label class="form-label small text-muted">Recherche</label>
+          <input type="text" name="q" class="form-control" placeholder="Nom, email, téléphone, ville..." th:value="${q}">
+        </div>
+        <div class="col-12 col-md-4 d-flex gap-2">
+          <button class="btn btn-primary flex-fill">Filtrer</button>
+          <a th:href="@{/admin/hotes}" class="btn btn-outline-secondary">Réinitialiser</a>
+        </div>
+      </form>
+
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead class="table-light">
+          <tr>
+            <th>#</th><th>Utilisateur</th><th>Nom</th><th>Téléphone</th><th>Ville</th><th>Créée le</th><th>Statut</th><th class="text-end">Actions</th>
+          </tr></thead>
+          <tbody>
+          <tr th:each="d : ${demandes}">
+            <td th:text="${d.id}">1</td>
+            <td th:text="${d.user != null ? d.user.email : '—'}">email</td>
+            <td th:text="${d.nom + ' ' + d.prenom}">Nom Prénom</td>
+            <td th:text="${d.telephone}">—</td>
+            <td th:text="${d.ville}">—</td>
+            <td th:text="${#temporals.format(d.createdAt, 'dd/MM/yyyy HH:mm')}">—</td>
+            <td>
+              <span class="badge badge-status"
+                    th:classappend="${d.statut.name()=='EN_ATTENTE'} ? ' bg-secondary' 
+                                   : (${d.statut.name()=='APPROUVEE'} ? ' bg-success' : ' bg-danger')"
+                    th:text="${d.statut}">EN_ATTENTE</span>
+            </td>
+            <td class="text-end">
+              <div class="btn-group">
+                <a th:href="@{'/admin/hotes/demandes/' + ${d.id}}" class="btn btn-sm btn-primary">Détails</a>
+                <form th:if="${d.statut.name()=='EN_ATTENTE'}"
+                      th:action="@{'/admin/hotes/demandes/' + ${d.id} + '/approuver'}" method="post">
+                  <button class="btn btn-sm btn-success">Approuver</button>
+                </form>
+                <button th:if="${d.statut.name()=='EN_ATTENTE'}" type="button"
+                        class="btn btn-sm btn-outline-danger" data-bs-toggle="modal"
+                        th:data-bs-target="${'#refusModal-' + d.id}">Refuser</button>
+              </div>
+
+              <div class="modal fade" th:id="${'refusModal-' + d.id}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                  <div class="modal-content rounded-4">
+                    <div class="modal-header">
+                      <h5 class="modal-title">Refuser la demande #<span th:text="${d.id}">0</span></h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form th:action="@{'/admin/hotes/demandes/' + ${d.id} + '/refuser'}" method="post">
+                      <div class="modal-body">
+                        <label class="form-label">Motif du refus</label>
+                        <input class="form-control" name="motif" placeholder="Ex. Pièces illisibles" required>
+                      </div>
+                      <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                        <button class="btn btn-danger">Confirmer le refus</button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(demandes)}">
+            <td colspan="8" class="text-center text-muted py-4">Aucune demande trouvée.</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-pane fade" id="hotes" role="tabpanel">
+      <form method="get" th:action="@{/admin/hotes}" class="row g-2 align-items-end mb-3">
+        <input type="hidden" name="tab" value="hotes">
+        <div class="col-12 col-md-6">
+          <label class="form-label small text-muted">Recherche hôte</label>
+          <input type="text" name="qHote" class="form-control" placeholder="Nom, email, téléphone, ville..." th:value="${qHote}">
+        </div>
+        <div class="col-12 col-md-6 d-flex gap-2">
+          <button class="btn btn-primary">Rechercher</button>
+          <a th:href="@{/admin/hotes(tab='hotes')}" class="btn btn-outline-secondary">Réinitialiser</a>
+        </div>
+      </form>
+
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead class="table-light">
+          <tr>
+            <th>#</th><th>Hôte</th><th>Email</th><th>Téléphone</th><th>Inscription</th><th>Logements</th><th class="text-end">Actions</th>
+          </tr></thead>
+          <tbody>
+          <tr th:each="h : ${hotes}">
+            <td th:text="${h.id}">1</td>
+            <td th:text="${h.nom + ' ' + h.prenom}">Nom Prenom</td>
+            <td th:text="${h.user != null ? h.user.email : '—'}">email</td>
+            <td th:text="${h.telephone}">—</td>
+            <td th:text="${h.dateInscription != null ? #temporals.format(h.dateInscription,'dd/MM/yyyy') : '—'}">—</td>
+            <td th:text="${h.listings != null ? #lists.size(h.listings) : 0}">0</td>
+            <td class="text-end">
+              <div class="btn-group">
+                <a th:href="@{'/admin/users/' + ${h.user.id}}" class="btn btn-sm btn-outline-secondary">Voir utilisateur</a>
+                <a th:href="@{'/admin/listings?hostId=' + ${h.id}}" class="btn btn-sm btn-outline-primary">Voir logements</a>
+              </div>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(hotes)}">
+            <td colspan="7" class="text-center text-muted py-4">Aucun hôte actif trouvé.</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  (function() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('tab') === 'hotes') {
+      const trigger = document.querySelector('#hotes-tab');
+      if (trigger) new bootstrap.Tab(trigger).show();
+    }
+  })();
+</script>
+</body>
+</html>

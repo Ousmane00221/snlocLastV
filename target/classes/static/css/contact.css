@@ -1,0 +1,58 @@
+
+/* Hero */
+.contact-hero{
+  background: radial-gradient(1200px 500px at 0% -10%, rgba(14,165,233,.12), transparent 60%),
+              radial-gradient(1200px 500px at 100% 110%, rgba(14,165,233,.10), transparent 60%),
+              #ffffff;
+}
+.contact-hero .hero-icon{
+  width: 56px; height: 56px; border-radius: 16px;
+  display: grid; place-items: center;
+  background: rgba(14,165,233,.12);
+  color: #0ea5e9; font-size: 26px;
+}
+
+/* Modern inputs aligned to your brand */
+.form-control-modern{
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  padding: .7rem .9rem;
+  box-shadow: 0 1px 0 rgba(2,6,23,.02) inset;
+}
+.form-control-modern:focus{
+  border-color: #0ea5e9;
+  box-shadow: 0 0 0 .25rem rgba(14,165,233,.15);
+  outline: none;
+}
+
+/* Alert visual that fits the card style */
+.alert-modern{
+  border-radius: 14px;
+  border: 1px solid rgba(2,6,23,.08);
+  box-shadow: 0 8px 24px rgba(2,6,23,.06);
+}
+
+/* Map skeleton style (if iframe not set) */
+.map-skeleton{
+  background: repeating-linear-gradient(
+    45deg,
+    #f3f4f6,
+    #f3f4f6 10px,
+    #eef2f7 10px,
+    #eef2f7 20px
+  );
+}
+
+/* Mobile comfort (consistent with your shared UI) */
+@media (max-width: 576px){
+  .btn{ padding: .6rem .9rem; }
+}
+
+/* Avoid nested scroll traps (safety) */
+html, body{ height: auto !important; }
+body{
+  min-height: 100svh;
+  -webkit-overflow-scrolling: touch;
+  overflow-x: hidden;
+}

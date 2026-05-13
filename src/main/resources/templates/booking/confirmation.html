@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Confirmation de paiement</title>
+
+  <style>
+    :root{
+      --bg:#f6f7fb; --card:#fff; --txt:#111827; --muted:#6b7280;
+      --ok:#16a34a; --bad:#dc2626; --wait:#f59e0b; --line:#e5e7eb;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:var(--bg);color:var(--txt)}
+    .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .card{
+      width:min(720px, 100%); background:var(--card); border:1px solid var(--line);
+      border-radius:16px; box-shadow:0 12px 30px rgba(0,0,0,.06);
+      padding:22px;
+    }
+    .top{display:flex;gap:14px;align-items:flex-start}
+    .badge{
+      width:44px;height:44px;border-radius:12px;display:grid;place-items:center;
+      background:#eef2ff;color:#4338ca;font-weight:700;
+    }
+    h1{font-size:20px;margin:0 0 2px}
+    p{margin:0;color:var(--muted)}
+    .hr{height:1px;background:var(--line);margin:18px 0}
+    .status{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+      padding:14px;border:1px solid var(--line);border-radius:12px;background:#fafafa;
+    }
+    .msg{font-size:16px;font-weight:650}
+    .sub{font-size:13px;color:var(--muted);margin-top:3px}
+    .pill{
+      padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;
+      border:1px solid var(--line); background:#fff;
+    }
+    .pill.ok{border-color:rgba(22,163,74,.35); color:var(--ok); background:rgba(22,163,74,.06)}
+    .pill.bad{border-color:rgba(220,38,38,.35); color:var(--bad); background:rgba(220,38,38,.06)}
+    .pill.wait{border-color:rgba(245,158,11,.35); color:var(--wait); background:rgba(245,158,11,.06)}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    .btn{
+      appearance:none;border:1px solid var(--line); background:#fff; color:var(--txt);
+      padding:10px 14px;border-radius:12px;font-weight:650;cursor:pointer;text-decoration:none;
+    }
+    .btn.primary{border-color:#111827;background:#111827;color:#fff}
+    .hint{margin-top:10px;font-size:12px;color:var(--muted)}
+    code{background:#f3f4f6;border:1px solid var(--line);padding:2px 6px;border-radius:8px}
+  </style>
+</head>
+
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="top">
+      <div class="badge">SN</div>
+      <div>
+        <h1>Paiement – vérification en cours</h1>
+        <p>Nous confirmons votre paiement auprès du prestataire. Cette étape peut prendre quelques secondes.</p>
+      </div>
+    </div>
+
+    <div class="hr"></div>
+
+    <div class="status">
+      <div>
+        <div id="statusMessage" class="msg">⏳ Vérification du paiement…</div>
+        <div id="statusSub" class="sub">Veuillez patienter, nous actualisons automatiquement.</div>
+      </div>
+      <div id="statusPill" class="pill wait">EN ATTENTE</div>
+    </div>
+
+    <div class="actions">
+      <a class="btn" th:href="@{/}">Accueil</a>
+      <button class="btn" type="button" id="retryBtn">Rafraîchir</button>
+    </div>
+
+    <div class="hint">
+      Référence : <code id="refCode">—</code>
+      <span id="debugInfo" style="display:none;"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const params = new URLSearchParams(window.location.search);
+
+    const ref = params.get("ref") || "";
+    const token = params.get("token") || "";
+    const queryId = ref ? `ref=${encodeURIComponent(ref)}` : (token ? `token=${encodeURIComponent(token)}` : "");
+
+    const statusMessage = document.getElementById("statusMessage");
+    const statusSub = document.getElementById("statusSub");
+    const statusPill = document.getElementById("statusPill");
+    const refCode = document.getElementById("refCode");
+    const retryBtn = document.getElementById("retryBtn");
+
+    refCode.textContent = ref || token || "—";
+
+    let attempts = 0;
+    const maxAttempts = 30;       // 30 * 4s = 2 minutes
+    const intervalMs = 4000;
+
+    function setPill(type, text){
+      statusPill.className = "pill " + type;
+      statusPill.textContent = text;
+    }
+
+    function applyStatus(status){
+      switch (status) {
+        case "CONFIRMEE":
+          statusMessage.textContent = "Paiement confirmé. Votre réservation est enregistrée.";
+          statusSub.textContent = "Vous pouvez consulter les détails dans « Mes réservations ».";
+          setPill("ok", "CONFIRMÉE");
+          break;
+
+        case "ANNULEE":
+          statusMessage.textContent = "Paiement annulé ou échoué.";
+          statusSub.textContent = "Si vous pensez qu’il s’agit d’une erreur, réessayez ou contactez le support.";
+          setPill("bad", "ANNULÉE");
+          break;
+
+        case "EN_ATTENTE":
+        default:
+          statusMessage.textContent = "Vérification du paiement en cours…";
+          statusSub.textContent = "Nous relançons la vérification automatiquement.";
+          setPill("wait", "EN ATTENTE");
+      }
+    }
+
+    async function checkStatus() {
+      if (!queryId) {
+        statusMessage.textContent = "Référence de paiement manquante.";
+        statusSub.textContent = "Retournez sur vos réservations et relancez le paiement si nécessaire.";
+        setPill("bad", "ERREUR");
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/bookings/status?${queryId}`, { headers: { "Accept": "application/json" } });
+        if (!res.ok) throw new Error("Not OK");
+
+        const data = await res.json();
+        applyStatus(data.statut);
+
+        if (data.statut === "EN_ATTENTE") {
+          attempts++;
+          if (attempts < maxAttempts) {
+            setTimeout(checkStatus, intervalMs);
+          } else {
+            statusMessage.textContent = "Paiement reçu, confirmation en attente.";
+            statusSub.textContent = "Si cela dure, revenez plus tard sur « Mes réservations » (l’IPN finalisera).";
+            setPill("wait", "EN COURS");
+          }
+        }
+
+      } catch (e) {
+        statusMessage.textContent = "Impossible de vérifier le statut pour le moment.";
+        statusSub.textContent = "Cliquez sur « Rafraîchir » ou consultez « Mes réservations ».";
+        setPill("bad", "ERREUR");
+      }
+    }
+
+    retryBtn.addEventListener("click", () => {
+      attempts = 0;
+      checkStatus();
+    });
+
+    checkStatus();
+  });
+</script>
+</body>
+</html>

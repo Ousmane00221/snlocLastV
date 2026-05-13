@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>Liste Paiements</title></head>
+<body>
+<h1>Paiements</h1>
+<a th:href="@{/paiements/new}">Ajouter un paiement</a>
+<table>
+    <thead>
+    <tr>
+        <th>Client</th>
+        <th>Réservation</th>
+        <th>Montant</th>
+        <th>Méthode</th>
+        <th>Statut</th>
+        <th>Date</th>
+        <th>Réf.</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="p : ${paiements}">
+        <td th:text="${p.client.nom + ' ' + p.client.prenom}">Client</td>
+        <td th:text="${p.booking.id}">Booking</td>
+        <td th:text="${p.montant}">Montant</td>
+        <td th:text="${p.methode}">Méthode</td>
+        <td th:text="${p.statut}">Statut</td>
+        <td th:text="${p.datePaiement}">Date</td>
+        <td th:text="${p.referencePaiement}">Réf</td>
+        <td>
+            <a th:href="@{'/paiements/edit/' + ${p.id}}">Modifier</a> |
+            <a th:href="@{'/paiements/delete/' + ${p.id}}" onclick="return confirm('Confirmer ?')">Supprimer</a>
+        </td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

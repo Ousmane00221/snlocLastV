@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>Formulaire client</title></head>
+<body>
+<h1 th:text="${client.id == null ? 'Ajouter un client' : 'Modifier le client'}"></h1>
+
+<form th:action="@{/clients/save}" th:object="${client}" method="post">
+    <input type="hidden" th:field="*{id}" />
+
+    <label>Téléphone :</label>
+    <input type="text" th:field="*{telephone}" required/><br/>
+
+    <label>Utilisateur lié :</label>
+    <select th:field="*{user}" required>
+        <option th:each="u : ${users}" th:value="${u}" th:text="${u.nom + ' ' + u.prenom}"></option>
+    </select><br/>
+
+    <button type="submit">Enregistrer</button>
+</form>
+
+<a th:href="@{/clients}">Retour</a>
+</body>
+</html>

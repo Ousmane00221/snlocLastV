@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title th:text="${listing.id == null ? 'Ajouter un logement' : 'Modifier le logement'}"></title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light py-5">
+<div class="container">
+  <h2 class="mb-4" th:text="${listing.id == null ? 'Ajouter un logement' : 'Modifier le logement'}"></h2>
+
+  <form th:action="@{/logements/enregistrer}"
+        th:object="${listing}"
+        method="post"
+        enctype="multipart/form-data"
+        class="bg-white p-4 rounded shadow-sm">
+
+    <div th:if="${_csrf != null}">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+    </div>
+
+    <input type="hidden" th:field="*{id}"/>
+
+    <div class="mb-3">
+      <label class="form-label">Titre</label>
+      <input type="text" th:field="*{titre}" class="form-control" required>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Description</label>
+      <textarea th:field="*{description}" class="form-control" rows="3"></textarea>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Prix par nuit (FCFA)</label>
+      <input type="number" th:field="*{prixParNuit}" class="form-control" min="0" step="0.01" required>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Capacité</label>
+      <input type="number" th:field="*{capacite}" class="form-control" min="1" required>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Type de logement</label>
+      <select th:field="*{typeLogement}" class="form-select">
+        <option th:each="type : ${T(com.snloc.entity.TypeLogement).values()}"
+                th:value="${type}" th:text="${type}">Maison</option>
+      </select>
+    </div>
+
+    <div class="row">
+      <div class="col-md-3 mb-3">
+        <label class="form-label d-block">Location durable ?</label>
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" th:field="*{durable}" id="durableCheckbox">
+          <label class="form-check-label" for="durableCheckbox">Oui</label>
+        </div>
+      </div>
+
+      <div class="col-md-3 mb-3">
+        <label class="form-label d-block">Publié ?</label>
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" th:field="*{publie}" id="publieCheckbox">
+          <label class="form-check-label" for="publieCheckbox">Visible publiquement</label>
+        </div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+  <label class="form-label">Hôte</label>
+<select th:field="*{hote.id}" class="form-select" required>
+  <option value="" disabled th:selected="${listing.hote == null}">— Sélectionner —</option>
+  <option th:each="h : ${hotes}"
+          th:value="${h.id}"
+          th:text="${(h.nom!=null?h.nom:'') + ' ' + (h.prenom!=null?h.prenom:'') + (h.user!=null?' — '+h.user.email:'')}">
+  </option>
+</select>
+
+</div>
+
+    </div>
+
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label for="dateDebut" class="form-label">Date de début de disponibilité</label>
+        <input type="date" id="dateDebut" name="dateDebutDisponibilite"
+               th:value="${listing.dateDebutDisponibilite != null ? #temporals.format(listing.dateDebutDisponibilite, 'yyyy-MM-dd') : ''}"
+               class="form-control">
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label for="dateFin" class="form-label">Date de fin de disponibilité</label>
+        <input type="date" id="dateFin" name="dateFinDisponibilite"
+               th:value="${listing.dateFinDisponibilite != null ? #temporals.format(listing.dateFinDisponibilite, 'yyyy-MM-dd') : ''}"
+               class="form-control">
+      </div>
+    </div>
+
+    <h4 class="mt-4">Adresse</h4>
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Pays</label>
+        <input type="text" th:field="*{adresse.pays}" class="form-control" required>
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Région</label>
+        <input type="text" th:field="*{adresse.region}" class="form-control" required>
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Ville</label>
+        <input type="text" th:field="*{adresse.ville}" class="form-control" required>
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Quartier</label>
+        <input type="text" th:field="*{adresse.quartier}" class="form-control" required>
+      </div>
+      <div class="col-12 mb-3">
+        <label class="form-label">Adresse détaillée</label>
+        <input type="text" th:field="*{adresse.adresseDetaillee}" class="form-control" required>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Ajouter des images</label>
+      <input type="file" name="imageFiles" multiple accept="image/*" class="form-control">
+    </div>
+
+    <div th:if="${listing.images != null}">
+      <h5>Images existantes</h5>
+      <div class="row">
+        <div class="col-md-3 mb-3" th:each="img : ${listing.images}">
+          <img th:src="${img.url}" class="img-fluid rounded border" alt="Image">
+          <a th:href="@{'/logements/' + ${listing.id} + '/image/' + ${img.id} + '/supprimer'}"
+             class="btn btn-sm btn-danger mt-2"
+             onclick="return confirm('Supprimer cette image ?')">
+            Supprimer
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+    <a th:href="@{/logements}" class="btn btn-secondary ms-2">Retour</a>
+  </form>
+</div>
+
+<script>
+  const dateDebut = document.getElementById('dateDebut');
+  const dateFin = document.getElementById('dateFin');
+  if (dateDebut && dateFin) {
+    dateDebut.addEventListener('change', function () {
+      dateFin.min = this.value;
+      if (dateFin.value && dateFin.value < this.value) dateFin.value = this.value;
+    });
+    window.addEventListener('load', () => {
+      if (dateDebut.value) dateFin.min = dateDebut.value;
+    });
+  }
+</script>
+</body>
+</html>

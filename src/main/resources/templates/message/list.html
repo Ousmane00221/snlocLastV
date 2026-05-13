@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>Messages</title></head>
+<body>
+<h1>Messages envoyés</h1>
+<a th:href="@{/messages/new}">Envoyer un message</a>
+<table>
+    <thead>
+    <tr>
+        <th>Expéditeur</th>
+        <th>Destinataire</th>
+        <th>Contenu</th>
+        <th>Date</th>
+        <th>Lu</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="m : ${messages}">
+        <td th:text="${m.expediteur.nom + ' ' + m.expediteur.prenom}">Client</td>
+        <td th:text="${m.destinataire.nom + ' ' + m.destinataire.prenom}">Hôte</td>
+        <td th:text="${m.contenu}">Contenu</td>
+        <td th:text="${m.dateEnvoi}">Date</td>
+        <td th:text="${m.lu ? 'Oui' : 'Non'}"></td>
+        <td>
+            <a th:href="@{'/messages/edit/' + ${m.id}}">Modifier</a> |
+            <a th:href="@{'/messages/delete/' + ${m.id}}" onclick="return confirm('Supprimer ?')">Supprimer</a>
+        </td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

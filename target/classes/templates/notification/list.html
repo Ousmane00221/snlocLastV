@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>Notifications</title></head>
+<body>
+<h1>Liste des notifications</h1>
+<a th:href="@{/notifications/new}">Ajouter une notification</a>
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Utilisateur</th>
+        <th>Titre</th>
+        <th>Contenu</th>
+        <th>Date</th>
+        <th>Statut</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="n : ${notifications}">
+        <td th:text="${n.id}">1</td>
+        <td th:text="${n.destinataire.nom}">Nom</td>
+        <td th:text="${n.titre}">Titre</td>
+        <td th:text="${n.contenu}">Contenu</td>
+        <td th:text="${n.dateCreation}">2025-08-01</td>
+        <td th:text="${n.lu ? 'Lu' : 'Non lu'}">Lu</td>
+        <td>
+            <a th:href="@{'/notifications/edit/' + ${n.id}}">Modifier</a> |
+            <a th:href="@{'/notifications/delete/' + ${n.id}}" onclick="return confirm('Confirmer ?')">Supprimer</a>
+        </td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

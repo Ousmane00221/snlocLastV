@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Connexion | UniverSejour</title>
+
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/home.css}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link rel="stylesheet" th:href="@{/js/home.js}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    
+</head>
+<body class="bg-light text-dark">
+<div th:replace="~{fragments/navbar :: navbar('home')}"></div>
+
+<main class="py-4">
+  <div class="container">
+  
+
+    <div th:if="${param.error}" class="alert alert-danger alert-modern" role="alert">
+      <i class="bi bi-exclamation-triangle me-2"></i> Email ou mot de passe incorrect.
+    </div>
+    <div th:if="${param.logout}" class="alert alert-success alert-modern" role="alert">
+      <i class="bi bi-check-circle me-2"></i> Déconnecté avec succès.
+    </div>
+    <div th:if="${message}" class="alert alert-success alert-modern" role="alert">
+      <i class="bi bi-check-circle me-2"></i> <span th:text="${message}">Message</span>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-modern" role="alert">
+      <i class="bi bi-exclamation-triangle me-2"></i> <span th:text="${error}">Erreur</span>
+    </div>
+
+    <div class="row g-4 justify-content-center">
+      <div class="col-12 col-md-8 col-lg-6 col-xl-5">
+        <div class="listing-card border-0 h-100">
+          <div class="card-body p-4 p-md-5">
+            <form th:action="@{/seconnecter}" method="post" novalidate>
+              <input type="hidden" th:if="${_csrf != null}"
+                     th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+              <div class="mb-3">
+                <label class="form-label fw-medium" for="email">Email</label>
+                <div class="input-group input-group-modern">
+                  <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                  <input id="email" name="email" type="email" class="form-control" placeholder="vous@domaine.com" required>
+                </div>
+              </div>
+
+              <div class="mb-2">
+                <label class="form-label fw-medium" for="password">Mot de passe</label>
+                <div class="input-group input-group-modern">
+                  <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                  <input id="password" name="password" type="password" class="form-control" placeholder="Votre mot de passe" required>
+                  <button class="btn btn-outline-secondary toggle-pass" type="button" aria-label="Afficher le mot de passe">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="d-flex align-items-center justify-content-between mb-4">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="remember" name="remember-me">
+                  <label class="form-check-label" for="remember">Se souvenir de moi</label>
+                </div>
+                <a th:href="@{/motdepasse-oublie}" class="small">Mot de passe oublié ?</a>
+              </div>
+
+              <button type="submit" class="btn btn-primary w-100 fw-bold rounded-pill">
+                <i class="bi bi-box-arrow-in-right me-2"></i> Se connecter
+              </button>
+            </form>
+
+            <div class="text-center mt-4">
+              <span>Pas encore de compte ? </span>
+              <a th:href="@{/creerCompte}" class="fw-semibold">Créer un compte</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<div th:replace="fragments/footer :: footer"></div>
+
+<script
+  src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+  integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+  crossorigin="anonymous"></script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const btn = document.querySelector('.toggle-pass');
+    if (!btn) return;
+    const input = document.getElementById('password');
+    const icon = btn.querySelector('i');
+    btn.addEventListener('click', () => {
+      const showing = input.type === 'text';
+      input.type = showing ? 'password' : 'text';
+      icon.classList.toggle('bi-eye', showing);
+      icon.classList.toggle('bi-eye-slash', !showing);
+    });
+
+    setTimeout(() => {
+      document.querySelectorAll('.alert').forEach(a => {
+        a.style.transition = 'opacity .4s ease';
+        a.style.opacity = '0';
+        setTimeout(() => a.remove(), 400);
+      });
+    }, 4000);
+  });
+</script>
+</body>
+</html>
